@@ -15,6 +15,7 @@ import {
 const STORAGE_KEY = "silent-core-custom-fixtures-v2";
 const BACKTEST_KEY = "silent-core-backtest-rows-v1";
 const LIVE_PREFERENCES_KEY = "silent-core-live-preferences-v1";
+const STATIC_DEMO_ONLY = document.documentElement.dataset.demoOnly === "true";
 const PAGE_LABELS = { overview: "Overview", analysis: "Match analysis", validation: "Model QA", roadmap: "Build roadmap", sources: "Data sources" };
 const LIVE_SPORTS = ["football", "basketball", "tennis"];
 const DEFAULT_LIVE_PREFERENCES = { region: "eu", groups: [...LIVE_SPORTS], competitionKeys: [] };
@@ -152,6 +153,24 @@ function formatTimestamp(value) {
 }
 
 function updateLiveSummary() {
+  if (STATIC_DEMO_ONLY) {
+    const sampleCount = DEMO_FIXTURES.length;
+    const mode = $("#app-mode-label");
+    const connection = $("#connection-label");
+    const summary = $("#source-summary-text");
+    const sourceSummary = $("#fixture-sources-summary");
+    const quickReadTag = $("#quick-read-tag");
+    const notice = $("#fixture-data-notice");
+    const stamp = $("#source-status-stamp");
+    if (mode) mode.textContent = "PUBLIC DEMO · SAMPLE DATA ONLY";
+    if (connection) connection.textContent = "Demo data only · live odds disabled";
+    if (summary) summary.textContent = "Public demo · no live provider";
+    if (sourceSummary) sourceSummary.textContent = `${sampleCount} synthetic samples · ${customFixtures.length} local entries`;
+    if (quickReadTag) quickReadTag.textContent = "SAMPLE";
+    if (notice) notice.innerHTML = "<strong>Public demo only.</strong> Fixtures and prices are illustrative samples. Live schedules, bookmaker odds and API sync are disabled on this website.";
+    if (stamp) stamp.innerHTML = "<i></i> PUBLIC DEMO · SYNTHETIC DATA";
+    return;
+  }
   const liveCount = liveFixtures.length;
   const sampleCount = DEMO_FIXTURES.length;
   const mode = $("#app-mode-label");
@@ -882,7 +901,7 @@ function renderProviderCard() {
   const syncState = $("#odds-api-sync-state");
   const badge = $("#odds-api-card-status");
   if (!keyState) return;
-  keyState.textContent = liveStatus?.configured ? "Configured · server only" : liveProviderState === "server-error" ? "Server not reachable" : "Not configured";
+  keyState.textContent = STATIC_DEMO_ONLY ? "Disabled for public demo" : liveStatus?.configured ? "Configured · server only" : liveProviderState === "server-error" ? "Server not reachable" : "Not configured";
   const remaining = liveStatus?.lastRequestRemaining;
   const lastCost = liveStatus?.lastRequestCost;
   const hasRemaining = remaining !== null && remaining !== undefined && Number.isFinite(Number(remaining));
@@ -892,10 +911,10 @@ function renderProviderCard() {
     : "No quota header received yet";
   syncState.textContent = formatTimestamp(liveSyncAt ?? liveStatus?.lastSyncAt);
   if (badge) {
-    const label = liveStatus?.configured
+    const label = STATIC_DEMO_ONLY ? "PUBLIC DEMO · LIVE OFF" : liveStatus?.configured
       ? liveProviderState === "provider-error" ? "PROVIDER ERROR" : livePartialSync ? "PARTIAL SYNC" : liveFixtures.length ? "SYNCED · LIMITED SCOPE" : liveSyncAt ? "SYNCED · NO EVENTS" : "KEY CONFIGURED"
       : liveProviderState === "server-error" ? "SERVER OFFLINE" : "KEY REQUIRED";
-    badge.className = `source-state ${liveStatus?.configured ? liveProviderState === "provider-error" || livePartialSync ? "verify" : "online" : "verify"}`;
+    badge.className = `source-state ${STATIC_DEMO_ONLY ? "verify" : liveStatus?.configured ? liveProviderState === "provider-error" || livePartialSync ? "verify" : "online" : "verify"}`;
     badge.innerHTML = `<i></i> ${esc(label)}`;
   }
 }
@@ -907,14 +926,14 @@ function updateLiveControls() {
   const selectedKeys = selectedLiveCompetitionKeys();
   const countLabel = $("#live-competition-count");
   if (countLabel) {
-    countLabel.textContent = liveCatalog.length
+    countLabel.textContent = STATIC_DEMO_ONLY ? "Disabled in demo" : liveCatalog.length
       ? `${visible.length} shown · ${selectedKeys.length} selected`
       : liveCatalogBusy ? "Loading catalog…" : "Catalog not loaded";
   }
   const estimate = $("#live-credit-estimate");
   const maximum = Number(liveCatalogMeta?.maxCompetitionsPerSync) || 20;
   if (estimate) {
-    estimate.textContent = selectedKeys.length
+    estimate.textContent = STATIC_DEMO_ONLY ? "Not applicable" : selectedKeys.length
       ? selectedKeys.length > maximum ? `${selectedKeys.length} selected · cap is ${maximum}` : `≈ ${selectedKeys.length} credits / sync`
       : "Select competitions";
   }
@@ -932,12 +951,17 @@ function updateLiveControls() {
   if (clearButton) clearButton.disabled = !livePreferences.competitionKeys.length || liveFeedBusy || liveCatalogBusy;
   $$("[data-live-sport]").forEach((input) => { input.checked = livePreferences.groups.includes(input.dataset.liveSport); });
   const sportCaption = $("#live-sport-caption");
-  if (sportCaption) sportCaption.textContent = `SPORTS · ${livePreferences.groups.length} SELECTED / 3 AVAILABLE`;
+  if (sportCaption) sportCaption.textContent = STATIC_DEMO_ONLY ? "DEMO ONLY · LIVE SYNC DISABLED" : `SPORTS · ${livePreferences.groups.length} SELECTED / 3 AVAILABLE`;
   const setupNote = $("#live-setup-note");
-  if (setupNote) setupNote.hidden = Boolean(liveStatus?.configured) || liveProviderState === "server-error";
+  if (setupNote) setupNote.hidden = STATIC_DEMO_ONLY || Boolean(liveStatus?.configured) || liveProviderState === "server-error";
   const help = $("#live-feed-help");
   if (help) {
-    help.textContent = `About one h2h market credit per selected competition in one region is a planning estimate; provider quota headers/account usage are authoritative. Syncs are cached on this server for ${Number(liveStatus?.cacheMinutes) || 15} minutes. The catalog request is separate from odds syncing.`;
+    help.textContent = STATIC_DEMO_ONLY ? "This public demo uses illustrative fixtures and prices only. No API key is present and no provider requests are made." : `About one h2h market credit per selected competition in one region is a planning estimate; provider quota headers/account usage are authoritative. Syncs are cached on this server for ${Number(liveStatus?.cacheMinutes) || 15} minutes. The catalog request is separate from odds syncing.`;
+  }
+  if (STATIC_DEMO_ONLY) {
+    const region = $("#live-region");
+    if (region) region.disabled = true;
+    $$("[data-live-sport]").forEach((input) => { input.disabled = true; });
   }
   renderProviderCard();
 }
@@ -945,6 +969,11 @@ function updateLiveControls() {
 function renderLiveCompetitions() {
   const container = $("#live-competition-list");
   if (!container) return;
+  if (STATIC_DEMO_ONLY) {
+    container.innerHTML = `<div class="live-empty">Competition lookup is disabled on this public demo. The dashboard’s sample fixtures remain available.</div>`;
+    updateLiveControls();
+    return;
+  }
   if (!liveCatalog.length) {
     container.innerHTML = `<div class="live-empty">${liveCatalogBusy ? "Loading eligible competitions from the provider…" : liveProviderState === "server-error" ? "Start the app with npm start to use the server-side API proxy." : liveProviderState === "provider-error" ? "The provider catalog could not be loaded. Read the sync message above, then check the key/plan and retry." : liveStatus?.configured ? "No active competitions are in the supported pilot catalog. Reload or check the provider's current coverage." : "Load the provider catalog to see eligible competitions. The catalog request is separate from odds sync."}</div>`;
     updateLiveControls();
@@ -1007,6 +1036,21 @@ function updateQuotaFromPayload(payload = {}) {
 }
 
 async function refreshProviderStatus() {
+  if (STATIC_DEMO_ONLY) {
+    liveStatus = { provider: "The Odds API", configured: false };
+    liveProviderState = "key-missing";
+    liveLastError = "";
+    const title = $("#live-feed-title");
+    const description = $("#live-feed-description");
+    if (title) title.textContent = "Live odds are disabled in this demo";
+    if (description) description.textContent = "This public website is for previewing the dashboard with synthetic sample data only.";
+    setLiveStatus("PUBLIC DEMO · LIVE ODDS DISABLED", "warning");
+    showLiveResult("<strong>Demo-only website.</strong> No API key is shipped and no live odds requests are made.", "warning");
+    renderLiveCompetitions();
+    updateLiveSummary();
+    updateLiveControls();
+    return;
+  }
   liveProviderState = "checking";
   setLiveStatus("Checking local API server", "neutral");
   updateLiveControls();

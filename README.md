@@ -4,6 +4,10 @@ A no-cost-by-default multi-sport research dashboard. The company/organization br
 
 > **Scope boundary:** this is not fulfillment of the original six-sport SportyBet + football.com request. Darts, snooker, table tennis, SportyBet, football.com and any Nigeria-specific bookmaker market remain uncovered. Without a private API key, all demo fixtures/prices remain synthetic. Live-provider odds are fetched only from competitions the user selects; don't redistribute raw data or publish an exposed proxy. Model probabilities are uncalibrated estimates—not advice, certainty, or evidence of profit.
 
+## Public Android demo
+
+The GitHub Pages workflow publishes a static, public, demo-only copy for opening in a phone browser. It contains only the dashboard HTML, CSS and browser modules; it excludes the Node proxy, `.env`, `.env.example` and all API credentials. The published build explicitly disables provider requests and labels all fixture/price examples as synthetic. Live odds are not included in this public demo.
+
 ## Run the dashboard and optional live feed
 
 Requirements: Node.js 18+ (no runtime npm packages). Live data also requires a user-registered The Odds API key and currently available plan/credits. The provider advertised a free Starter allowance of 500 credits/month during the feasibility review; verify current plan limits and terms before use.
