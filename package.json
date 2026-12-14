@@ -1,0 +1,15 @@
+{
+  "name": "silent-score",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Silent SCORE multi-sport research dashboard with an optional server-side odds API proxy.",
+  "scripts": {
+    "start": "node server.js",
+    "build:demo": "node scripts/build-demo.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

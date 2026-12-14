@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="Silent SCORE multi-sport research prototype. Live odds feeds for football, basketball and tennis via a server-side API key; other sports remain offline demo data.">
+  <title>Silent SCORE — Sports intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#view-overview" aria-label="Silent SCORE overview" data-page="overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M5 22.5h6l3.1-9 5.1 16 4.3-12 2.8 5h8.7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5" opacity=".35"/></svg>
+        </span>
+        <span class="brand-name">SILENT <span>SCORE</span><small>SPORTS INTELLIGENCE</small></span>
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-page="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg><span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="analysis">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg><span>Analysis lab</span><span class="nav-count" id="nav-analysis-count">03</span>
+        </button>
+        <button class="nav-item" data-page="validation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 5-7"/><circle cx="7" cy="15" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="19" cy="6" r="1"/></svg><span>Model QA</span>
+        </button>
+        <button class="nav-item" data-page="roadmap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H11a3 3 0 0 0 3-3v-6a3 3 0 0 1 3-3h1"/></svg><span>Build roadmap</span>
+        </button>
+        <button class="nav-item" data-page="sources">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Data sources</span><span class="status-dot" aria-label="Live-feed status shown on the Data sources page"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <span class="note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.7 18a2 2 0 0 0 1.7 3h13.2a2 2 0 0 0 1.7-3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+        <div><strong>No sure things</strong><p>Probabilities are estimates, never guarantees.</p></div>
+      </div>
+      <div class="sidebar-footer"><span class="live-dot"></span> <span id="app-mode-label">DEMO · LIVE FEED NOT SYNCED</span> <span class="version">v0.2</span></div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <div class="topbar-context"><span class="topbar-kicker">SILENT SCORE · INSIGHT PLATFORM</span><span class="topbar-slash">/</span><span id="current-section">Overview</span></div>
+        <div class="topbar-actions">
+          <div class="connection-pill"><span class="connection-dot"></span><span id="connection-label">Demo data · no live sync yet</span></div>
+          <button class="icon-button" id="export-button" title="Export your saved analyses" aria-label="Export your saved analyses">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+          </button>
+          <div class="avatar" aria-label="Silent SCORE workspace">SS</div>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview" aria-labelledby="overview-title">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> SILENT SCORE · MULTI-SPORT INTELLIGENCE</div>
+            <h1 id="overview-title">One intelligence layer.<br><span>Six sports.</span></h1>
+            <p>Review permitted bookmaker prices with sport-specific context—form, ratings, head-to-head and performance stats. Live API coverage is limited; research signals, not promises.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" data-action="open-analyzer">Open analysis workspace <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+              <button class="button button-quiet" data-page="roadmap">View company roadmap <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Probability estimates are never certainty">
+            <div class="visual-topline"><span>MODEL RULE 01</span><span class="visual-status"><i></i> ESTIMATE ONLY</span></div>
+            <div class="visual-headline">Most likely<br>doesn't mean <em>certain.</em></div>
+            <div class="visual-meter-label"><span>OUTCOME RANGE</span><span>1% <b>—</b> 99%</span></div>
+            <div class="visual-meter"><span></span><i></i></div>
+            <div class="visual-foot"><span>NO MODEL CAN PROMISE A WIN</span><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M1 17h11l7-10 8 13 7-8 6 3 8-11 6 5h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="hero-glow" aria-hidden="true"></div>
+        </div>
+
+        <div class="summary-grid" aria-label="Workspace summary">
+          <article class="summary-card"><div class="summary-label">SPORTS COVERED <span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span></div><div class="summary-value">06</div><div class="summary-meta"><span class="tiny-dot lime"></span><span>football · court · cue · target</span></div></article>
+          <article class="summary-card"><div class="summary-label">FIXTURES IN WORKSPACE <span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 3v4m8-4v4M4 10h16"/></svg></span></div><div class="summary-value" id="stat-fixtures">12</div><div class="summary-meta"><span class="tiny-dot lime"></span><span id="fixture-sources-summary">sample + local / live events</span></div></article>
+          <article class="summary-card"><div class="summary-label">LIVE DATA PROVIDER <span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></div><div class="summary-value summary-state">LIMITED</div><div class="summary-meta"><span class="tiny-dot amber"></span><span id="source-summary-text">The Odds API · key required</span></div></article>
+          <article class="summary-card"><div class="summary-label">MODEL GOVERNANCE <span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span></div><div class="summary-value summary-state">UNCALIBRATED</div><div class="summary-meta"><span class="tiny-dot violet"></span><span>QA workspace ready · no records yet</span></div></article>
+        </div>
+
+        <div class="notice-banner">
+          <div class="notice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.7 18a2 2 0 0 0 1.7 3h13.2a2 2 0 0 0 1.7-3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></div>
+          <div id="fixture-data-notice"><strong>Illustrative data only.</strong> All six sports start with synthetic demo fixtures and sample prices—not live schedules or SportyBet/football.com markets. Use the optional provider sync below to fetch a limited, separate football/basketball/tennis feed.</div>
+          <button class="notice-link" data-page="sources">Data details <span>↗</span></button>
+        </div>
+
+        <section class="panel live-feed-console" aria-labelledby="live-feed-title">
+          <div class="live-feed-heading">
+            <div><div class="eyebrow">APPROVED REDUCED-SCOPE PILOT · THE ODDS API</div><h2 id="live-feed-title">Fetch upcoming fixtures &amp; prices</h2><p id="live-feed-description">Server-side API-key proxy · football, basketball and tennis only · other bookmakers, not SportyBet/football.com.</p></div>
+            <span class="live-status-pill" id="live-api-status" role="status" aria-live="polite"><i></i> CHECKING SERVER</span>
+          </div>
+          <div class="live-setup-note" id="live-setup-note" hidden><strong>Private key setup required.</strong> Create an API key with The Odds API, copy <code>.env.example</code> to <code>.env</code>, set <code>THE_ODDS_API_KEY</code>, then restart with <code>npm start</code>. The key stays on the server and is never sent to this browser.</div>
+          <div class="live-filter-row">
+            <label class="live-region-field" for="live-region"><span>BOOKMAKER REGION</span><select id="live-region"><option value="eu">EU</option><option value="uk">UK</option><option value="us">US</option><option value="us2">US 2</option><option value="au">Australia</option><option value="us_dfs">US fantasy</option><option value="us_ex">US exchange</option><option value="au_ex">Australia exchange</option></select></label>
+            <div class="live-sport-select"><span id="live-sport-caption">SPORTS · 3 OF 6</span><div role="group" aria-label="Select provider sports"><label><input type="checkbox" data-live-sport="football" checked> Football</label><label><input type="checkbox" data-live-sport="basketball" checked> Basketball</label><label><input type="checkbox" data-live-sport="tennis" checked> Tennis</label></div></div>
+            <div class="live-credit-estimate"><span>ESTIMATED SYNC USE</span><strong id="live-credit-estimate">Select competitions</strong><small>500 free-plan credits/month advertised; provider headers are authoritative.</small></div>
+          </div>
+          <div class="live-competition-block">
+            <div class="live-competition-heading"><div><strong>Choose competitions</strong><small>Only selected competitions are requested. Keep each sync small to protect monthly credits.</small></div><div><button type="button" class="live-clear-button" id="clear-live-selections" disabled>Clear selection</button><span id="live-competition-count">Catalog not loaded</span></div></div>
+            <div id="live-competition-list" class="live-competition-list" aria-live="polite"><div class="live-empty">Load the provider catalog to see eligible competitions. The catalog request is separate from odds sync.</div></div>
+          </div>
+          <div class="live-feed-footer">
+            <p id="live-feed-help">Estimated at about one h2h market credit per selected competition in one region; actual credit usage depends on the provider plan/response. Results are cached on this server for 15 minutes.</p>
+            <div><button class="button button-secondary" id="load-live-catalog" disabled>Load competitions</button><button class="button button-primary" id="sync-live-feed" disabled>Sync selected fixtures &amp; odds</button></div>
+          </div>
+          <div class="live-feed-result" id="live-feed-result" role="status" aria-live="polite" hidden></div>
+          <div class="live-provider-limit"><strong>Coverage boundary:</strong> The Odds API catalog does not fulfill the six-sport brief, and this region selector has no Nigeria-specific market. It does not provide SportyBet or football.com data. Live events appear separately from clearly labelled synthetic samples.</div>
+        </section>
+
+        <div class="content-grid overview-grid">
+          <section class="panel signal-panel" aria-labelledby="signal-title">
+            <div class="panel-heading">
+              <div><div class="eyebrow">THE SIGNAL BOARD</div><h2 id="signal-title">Highest estimated chances</h2><p class="panel-subtitle">Sorted by estimated probability · live feed, local input and labelled samples</p></div>
+              <button class="text-button" data-page="analysis">Open analysis lab <span>→</span></button>
+            </div>
+            <div class="sport-filter-bar" id="sport-filter-bar" role="group" aria-label="Filter by sport"></div>
+            <div class="filter-bar" role="group" aria-label="Filter ranked signals">
+              <button class="filter-chip active" data-filter="all">All signals</button>
+              <button class="filter-chip" data-filter="live">Live feed only</button>
+              <button class="filter-chip" data-filter="high">75% and up</button>
+              <button class="filter-chip" data-filter="value">Positive model edge</button>
+              <span class="filter-count" id="signal-count">—</span>
+            </div>
+            <div class="signal-list" id="signal-list" aria-live="polite"></div>
+            <div class="panel-footnote"><span class="footnote-dot"></span>High probability is not the same as value. A short price can still be a poor bet.</div>
+          </section>
+
+          <aside class="right-rail">
+            <section class="panel top-read-panel" aria-labelledby="top-read-title">
+              <div class="rail-heading"><span class="rail-icon lime-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.5 5.1 5.6.8-4.1 4 .9 5.6-4.9-2.6-5 2.6.9-5.6-4.1-4 5.7-.8L12 3Z"/></svg></span><span class="eyebrow">QUICK READ</span><span class="demo-tag" id="quick-read-tag">SAMPLE</span></div>
+              <h2 id="top-read-title">A number needs context.</h2>
+              <p id="top-read-copy">The board ranks the most likely outcomes in this demo set. It does not tell you that an outcome is safe or profitable.</p>
+              <div class="quick-read-metrics"><div><span>TOP SIGNAL</span><strong id="quick-probability">—</strong></div><div><span>INPUT QUALITY</span><strong id="quick-quality">Demo</strong></div></div>
+              <button class="rail-action" data-page="analysis">Inspect the model <span>↗</span></button>
+            </section>
+            <section class="panel method-panel">
+              <div class="eyebrow">MODEL STACK · SIX SPORTS</div>
+              <h3>Market signal.<br>Sport context.</h3>
+              <div class="method-step"><span>01</span><p>De-vig complete decimal prices; football is 1X2, the other sports are two-way winners.</p></div>
+              <div class="method-step"><span>02</span><p>Football uses a score prior. Other sports blend ranking, form, H2H and sport-specific performance signals.</p></div>
+              <div class="method-step"><span>03</span><p>Track Brier, log loss and calibration in Model QA. The starter weights remain unvalidated.</p></div>
+              <button class="method-link" data-page="validation">Open model QA <span>→</span></button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-analysis" aria-labelledby="analysis-title" hidden>
+        <div class="view-heading-row">
+          <div><div class="eyebrow">OPERATIONS CONSOLE · ALL SPORTS</div><h1 id="analysis-title">Match analysis</h1><p>Inspect synced provider events alongside samples and private local analysis. Your manual entries stay in this browser.</p></div>
+          <div class="heading-actions"><button class="button button-secondary" id="import-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Import CSV</button><button class="button button-primary" data-action="open-analyzer"><span class="plus-sign">+</span> Add fixture</button><input id="csv-input" type="file" accept=".csv,text/csv" hidden></div>
+        </div>
+        <div class="analysis-warning"><span class="warning-icon">i</span><p><strong>Prototype estimates—not betting advice.</strong> Market blend weights and sport-specific coefficients are starter heuristics, not fitted parameters. Probabilities are not confidence scores, guarantees, or proof of value.</p></div>
+        <div class="analysis-layout">
+          <section class="panel fixture-picker-panel">
+            <div class="panel-heading compact-heading"><div><div class="eyebrow">FIXTURE SELECTOR</div><h2>Your analysis set</h2></div><div class="picker-controls"><select id="analysis-sport-filter" aria-label="Filter fixtures by sport"><option value="all">All sports</option></select><span class="selection-count" id="analysis-fixture-count">—</span></div></div>
+            <div id="fixture-picker" class="fixture-picker"></div>
+            <button class="template-link" id="download-template">Download multi-sport CSV <span>↓</span></button>
+          </section>
+          <section class="analysis-detail" id="analysis-detail" aria-live="polite"></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-validation" aria-labelledby="validation-title" hidden>
+        <div class="view-heading-row">
+          <div><div class="eyebrow">MODEL GOVERNANCE · OUT-OF-SAMPLE EVIDENCE</div><h1 id="validation-title">Model QA & backtesting</h1><p>Score historical predictions by sport. Nothing is claimed until the results are measured.</p></div>
+          <div class="heading-actions"><button class="button button-secondary" id="history-template-button">Download history template</button><button class="button button-primary" id="backtest-import-button"><span class="plus-sign">+</span> Import results CSV</button><input id="backtest-csv-input" type="file" accept=".csv,text/csv" hidden></div>
+        </div>
+        <div class="analysis-warning"><span class="warning-icon">i</span><p><strong>Valid backtests need pre-match information.</strong> Import historical rows using only data that was available before each event, plus the final outcome. Do not tune weights on the same period used to report test performance.</p></div>
+        <div id="backtest-empty" class="panel backtest-empty"><div class="backtest-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 5-7"/></svg></div><div><div class="eyebrow">NO VALIDATION RECORDS</div><h2>Accuracy is not assumed.</h2><p>Import a CSV with sport, ranks/form, available pre-match prices and an <code>actualOutcome</code> column. Silent SCORE will calculate Brier score, log loss, winner accuracy, market-baseline scores and probability calibration bins.</p><button class="text-button" id="history-template-link">Get the required columns <span>↓</span></button></div></div>
+        <div id="backtest-results" hidden></div>
+        <section class="panel backtest-method"><div class="eyebrow">METRICS WE WILL REPORT</div><div class="backtest-method-grid"><div><strong>Brier score</strong><p>Squared probability error; lower is better. Keep two-way and three-way sports separate.</p></div><div><strong>Log loss</strong><p>Penalizes confident misses heavily. Evaluate against the same held-out events.</p></div><div><strong>Calibration</strong><p>Compare predicted-probability bins with observed frequency; do not equate hit rate with edge.</p></div><div><strong>Market baseline</strong><p>Compare the model with de-vigged source consensus wherever the historical row contains odds.</p></div></div></section>
+      </section>
+
+      <section class="view" id="view-roadmap" aria-labelledby="roadmap-title" hidden>
+        <div class="view-heading-row roadmap-heading">
+          <div><div class="eyebrow">THE NO-SPEND BUILD PLAN</div><h1 id="roadmap-title">Checkpoints, ranked by feasibility.</h1><p>Planning estimates for the multi-sport Silent SCORE platform at $0—not match-win chances.</p></div>
+          <div class="roadmap-total"><span>FIRST PRINCIPLE</span><strong>$0</strong><small>local-first · no paid APIs</small></div>
+        </div>
+        <div class="roadmap-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.7 18a2 2 0 0 0 1.7 3h13.2a2 2 0 0 0 1.7-3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg><span><strong>Interpretation:</strong> percentages are rough project-feasibility estimates, not measured odds. Live-feed and profitability milestones depend on provider terms, usable historical data and out-of-sample results.</span></div>
+        <div class="roadmap-list">
+          <article class="roadmap-card roadmap-done"><div class="roadmap-rank">01</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status complete"><i></i> IN THIS MVP</span><span class="roadmap-kind">LOCAL FOUNDATION</span></div><h2>Run Silent SCORE's six-sport local console</h2><p>Football, basketball, tennis, snooker, table tennis and darts; synthetic fixtures, sport-aware models, local CSV flows and no account, server bill or API key.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>NONE</b></span><span>CHECKPOINT <b>AVAILABLE NOW</b></span></div></div><div class="roadmap-probability"><strong>100<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:100%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">02</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status ready"><i></i> OPTIONAL FALLBACK</span><span class="roadmap-kind">PRIVATE LOCAL INPUT</span></div><h2>Keep local entry/CSV as a fallback only</h2><p>The import and analysis workflow exists for data the user is permitted to use. It does not populate current fixtures or fulfill the requested automated feed.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>USER-SUPPLIED DATA</b></span><span>REQUIREMENT <b>NOT MET</b></span></div></div><div class="roadmap-probability"><strong>95<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:95%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">03</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status ready"><i></i> APPROVED PILOT</span><span class="roadmap-kind">ALTERNATE $0 FEED</span></div><h2>Pilot another provider for a smaller sport set</h2><p>The Odds API's advertised free tier offers 500 credits/month. The server-side pilot fetches selected soccer/football, basketball and tennis competitions from other bookmakers; it does not cover darts, snooker, table tennis, SportyBet or football.com. A private key and current plan/terms remain required.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>PRIVATE API KEY + FREE-TIER AVAILABILITY</b></span><span>SCOPE <b>3 OF 6 SPORTS</b></span></div></div><div class="roadmap-probability"><strong>85<span>%</span></strong><span>conditional feasibility</span><div class="probability-track"><i style="width:85%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">04</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status cautious"><i></i> NEEDS TESTING</span><span class="roadmap-kind">MODEL + BACKTEST</span></div><h2>Validate each sport model separately</h2><p>Starter methods now include football score probabilities plus rating/form/stat priors for court, cue and darts sports. Import pre-event data to score Brier, log loss, calibration and market baselines; no historical verdict exists yet.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>CLEAN HISTORICAL DATA</b></span><span>CLAIM <b>NO EDGE UNTIL PROVEN</b></span></div></div><div class="roadmap-probability"><strong>75<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:75%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">05</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status blocked"><i></i> PERMISSION BLOCKER</span><span class="roadmap-kind">FULL SIX-SPORT AUTO COVERAGE</span></div><h2>Connect authorized fixtures and odds for every requested sport</h2><p>No verified $0 provider currently meets all six sports, competitions and source requirements. A complete route needs an approved data licence plus confirmed league coverage and usage terms.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>LICENSE + SIX-SPORT COVERAGE</b></span><span>STATUS <b>NO MATCH FOUND</b></span></div></div><div class="roadmap-probability"><strong>35<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:35%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">06</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status blocked"><i></i> PERMISSION BLOCKER</span><span class="roadmap-kind">SPORTYBET AUTOMATION</span></div><h2>Connect SportyBet only with an approved data route</h2><p>Its Nigeria terms limit odds/fixture information to personal use, prohibit distribution/commercial exploitation, and restrict robots/interference. No public API licence was found; do not scrape. Reassess only if SportyBet grants written feed permission.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>WRITTEN API / FEED LICENSE</b></span><span>FREE SUCCESS <b>NOT VERIFIED</b></span></div></div><div class="roadmap-probability"><strong>10<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:10%"></i></div></div></article>
+          <article class="roadmap-card"><div class="roadmap-rank">07</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status blocked"><i></i> PERMISSION BLOCKER</span><span class="roadmap-kind">FOOTBALL.COM AUTOMATION</span></div><h2>Connect Football.com only with an approved data route</h2><p>The exact Nigeria sportsbook and six-sport menu are confirmed, but current terms limit displayed odds to personal use and restrict distribution and robots. No external API licence was found; written feed permission is required before automation.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>WRITTEN API / FEED LICENSE</b></span><span>FREE SUCCESS <b>NOT VERIFIED</b></span></div></div><div class="roadmap-probability"><strong>5<span>%</span></strong><span>feasibility</span><div class="probability-track"><i style="width:5%"></i></div></div></article>
+          <article class="roadmap-card roadmap-last"><div class="roadmap-rank">08</div><div class="roadmap-main"><div class="roadmap-meta"><span class="roadmap-status blocked"><i></i> NEVER PROMISE</span><span class="roadmap-kind">SUSTAINED PROFIT / GUARANTEED WINS</span></div><h2>Prove a durable edge—or accept that there may be none</h2><p>No responsible analysis can promise a winning pick, 100% accuracy or long-run profit. Any claimed edge needs a large, pre-registered, held-out record and can disappear as prices move.</p><div class="roadmap-footer"><span>DEPENDENCIES <b>INDEPENDENT EVIDENCE</b></span><span>GUARANTEE <b>NOT POSSIBLE</b></span></div></div><div class="roadmap-probability"><strong>1<span>%</span></strong><span>not a promise</span><div class="probability-track"><i style="width:1%"></i></div></div></article>
+        </div>
+        <section class="research-panel panel">
+          <div class="eyebrow">WHAT THE RESEARCH CHANGED</div><h2>Borrow the discipline, not the promises.</h2>
+          <div class="research-grid">
+            <div><span class="research-index">A</span><p>Separate demo data from live sources, and isolate the data adapter so an unavailable feed does not break the app.</p><small>Pattern reviewed in <a href="https://github.com/earg555890/SportsBetting" target="_blank" rel="noreferrer">SportsBetting ↗</a></small></div>
+            <div><span class="research-index">B</span><p>Compare against the market and report proper held-out metrics. A high hit rate alone does not prove an edge.</p><small>Pattern reviewed in <a href="https://github.com/qnicondavid/world-cup-predictor" target="_blank" rel="noreferrer">world-cup-predictor ↗</a></small></div>
+            <div><span class="research-index">C</span><p>Use manual CSV as a legitimate zero-cost fallback where public data collection is unclear or brittle.</p><small>Pattern reviewed in <a href="https://github.com/visvaya/uefa-cups-predictor" target="_blank" rel="noreferrer">uefa-cups-predictor ↗</a></small></div>
+            <div><span class="research-index">D</span><p>Adapt signals to the sport: tennis surface/serve and snooker frame-level skill with match-format conversion.</p><small>Patterns in <a href="https://github.com/arsantiagolopez/the-model-legacy" target="_blank" rel="noreferrer">tennis ↗</a> and <a href="https://github.com/Nathan-S2306/snooker-elo" target="_blank" rel="noreferrer">snooker Elo ↗</a></small></div>
+          </div>
+          <p class="research-disclaimer">Independent community projects; reviewed for ideas only. No code copied, no endorsement implied, and their results are not evidence that this prototype works.</p>
+        </section>
+      </section>
+
+      <section class="view" id="view-sources" aria-labelledby="sources-title" hidden>
+        <div class="view-heading-row">
+          <div><div class="eyebrow">INGESTION STATUS · LIMITED PILOT</div><h1 id="sources-title">Data sources</h1><p>The approved pilot uses The Odds API for selected football, basketball and tennis competitions; requested bookmakers and three sports remain uncovered.</p></div>
+          <span class="offline-stamp" id="source-status-stamp"><i></i> CHECKING PROVIDER</span>
+        </div>
+        <div class="source-grid">
+          <article class="panel source-card">
+            <div class="source-top"><div class="source-logo sporty-logo">S</div><span class="source-state verify"><i></i> NO AUTHORIZED FEED</span></div>
+            <div class="eyebrow">BOOKMAKER SLOT 01</div><h2>SportyBet</h2><p>SportyBet Nigeria's published terms limit fixture/odds information to personal use, prohibit distribution/commercial exploitation, and restrict robots/interference. No public API or external-feed licence was found. Silent SCORE will not scrape this site. <a href="https://www.sportybet.com/ng/m/help/about/terms-and-conditions/use-of-the-website" target="_blank" rel="noreferrer">Read current terms ↗</a></p>
+            <div class="source-details"><div><span>CONNECTION</span><b>Offline</b></div><div><span>LIVE ACCESS</span><b>No permitted feed</b></div><div><span>STATUS</span><b>Permission required</b></div></div>
+            <button class="button button-secondary source-action" data-action="open-analyzer">Optional private input <span>→</span></button>
+          </article>
+          <article class="panel source-card">
+            <div class="source-top"><div class="source-logo football-logo">f<span>.</span></div><span class="source-state verify"><i></i> NO AUTHORIZED FEED</span></div>
+            <div class="eyebrow">BOOKMAKER SLOT 02</div><h2>football.com <small>Nigeria sportsbook</small></h2><p>The exact site is <a href="https://www.football.com/ng/" target="_blank" rel="noreferrer">Football.com Nigeria</a>; its sports menu lists all six requested sports. Its terms likewise limit odds/fixture information to personal use and prohibit distribution and robots/interference. No external API licence was found. <a href="https://www.football.com/ng/help/about/terms-and-conditions/use_of_the_website" target="_blank" rel="noreferrer">Read current terms ↗</a></p>
+            <div class="source-details"><div><span>CONNECTION</span><b>Offline</b></div><div><span>LIVE ACCESS</span><b>No permitted feed</b></div><div><span>STATUS</span><b>Permission required</b></div></div>
+            <button class="button button-secondary source-action" data-action="open-analyzer">Optional private input <span>→</span></button>
+          </article>
+          <article class="panel source-card source-card-wide">
+            <div class="source-top"><div class="source-logo data-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 3v4m8-4v4M4 10h16"/></svg></div><span class="source-state verify" id="odds-api-card-status"><i></i> KEY REQUIRED</span></div>
+            <div class="eyebrow">APPROVED ALTERNATIVE · REDUCED SCOPE</div><h2><a href="https://the-odds-api.com/" target="_blank" rel="noreferrer">The Odds API</a> · limited free-tier pilot</h2><p>The provider advertises 500 credits/month on its free tier and offers soccer/football, basketball and tennis competition odds from other bookmakers. It does not provide SportyBet or football.com markets, nor darts, snooker or table tennis. The key is read only by the Node server; raw odds must not be redistributed, and this proxy/dashboard should remain private under the provider's current plan terms.</p>
+            <div class="source-details"><div><span>SERVER KEY</span><b id="odds-api-key-state">Not configured</b></div><div><span>LAST KNOWN CREDITS</span><b id="odds-api-quota-state">Not reported yet</b></div><div><span>LAST SYNC</span><b id="odds-api-sync-state">Not synced</b></div></div>
+            <div class="source-callout"><strong>Coverage boundary:</strong> This approved substitution is only a 3-of-6-sports pilot. The provider's supported bookmaker regions do not include Nigeria specifically; a selected EU/UK/US/Australia region is not a claim about SportyBet, football.com or prices available in Nigeria.</div>
+            <button class="text-button" data-action="focus-live-feed">Configure / sync this feed <span>→</span></button>
+          </article>
+        </div>
+        <section class="panel csv-help"><div><div class="eyebrow">OPTIONAL LOCAL IMPORT · NOT AUTOMATION</div><h2>Bring in data you are permitted to use.</h2><p>CSV files and custom events stay in this browser, without an account or backend. This is a fallback only—it does not populate current fixtures or satisfy the requested automatic feed.</p></div><div class="csv-fields"><code>sport, home, away, league, ranks, form, H2H</code><code>Optional sport stats + decimal source prices</code><code>For QA, add actualOutcome: home / draw / away</code><button class="template-link" id="download-template-2">Download multi-sport template <span>↓</span></button></div></section>
+      </section>
+
+      <footer class="app-footer"><span>Silent SCORE <i>·</i> sports intelligence research prototype</span><span>Estimates are uncertain across every sport. Please gamble responsibly.</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="mobile-nav-item active" data-page="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg><span>Home</span></button>
+    <button class="mobile-nav-item" data-page="analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l3-4 3 2 5-7"/></svg><span>Analyze</span></button>
+    <button class="mobile-nav-item" data-page="validation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 5-7"/></svg><span>Model QA</span></button>
+    <button class="mobile-nav-item" data-page="roadmap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H11a3 3 0 0 0 3-3v-6a3 3 0 0 1 3-3h1"/></svg><span>Roadmap</span></button>
+    <button class="mobile-nav-item" data-page="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Sources</span></button>
+  </nav>
+
+  <dialog class="analysis-dialog" id="add-dialog" aria-labelledby="dialog-title">
+    <form id="analysis-form" method="dialog">
+      <div class="dialog-heading"><div><div class="eyebrow">LOCAL ANALYSIS · NO ACCOUNT</div><h2 id="dialog-title">Add a fixture</h2><p>Use the ranks and prices you have. Leave unknown odds blank.</p></div><button type="button" class="dialog-close" id="close-dialog" aria-label="Close dialog">×</button></div>
+      <div class="form-error" id="form-error" role="alert" hidden></div>
+      <div class="form-section-label">EVENT DETAILS <span>01</span></div>
+      <div class="form-grid two-col">
+        <label class="form-field"><span>Sport</span><select name="sport" id="fixture-sport"></select></label>
+        <label class="form-field"><span>Competition</span><input name="league" maxlength="80" placeholder="e.g. league, tour, tournament"></label>
+        <label class="form-field"><span id="home-entry-label">Home side / player 1 <b>*</b></span><input name="home" required maxlength="60" placeholder="e.g. Competitor A"></label>
+        <label class="form-field"><span id="away-entry-label">Away side / player 2 <b>*</b></span><input name="away" required maxlength="60" placeholder="e.g. Competitor B"></label>
+        <label class="form-field"><span>Event time / round <small>optional</small></span><input name="kickoff" maxlength="40" placeholder="e.g. 20:00 · Round 3"></label>
+      </div>
+      <div class="form-section-label form-label-spaced">FORM, RANK & HEAD-TO-HEAD <span>02</span></div>
+      <div class="form-grid four-col">
+        <label class="form-field"><span>Rank 1 <small>best</small></span><input name="homeRank" type="number" min="1" max="1000" placeholder="e.g. 8"></label>
+        <label class="form-field"><span>Rank 2 <small>best</small></span><input name="awayRank" type="number" min="1" max="1000" placeholder="e.g. 10"></label>
+        <label class="form-field"><span>Form 1 <small id="form-unit">points / last 5</small></span><input name="homeForm" type="number" min="0" max="15" placeholder="e.g. 9"></label>
+        <label class="form-field"><span>Form 2 <small id="form-unit-away">points / last 5</small></span><input name="awayForm" type="number" min="0" max="15" placeholder="e.g. 7"></label>
+      </div>
+      <div class="form-grid three-col h2h-row" id="h2h-fields">
+        <label class="form-field"><span id="h2h-home-label">H2H wins · side 1</span><input name="h2hHome" type="number" min="0" max="100" placeholder="e.g. 2"></label>
+        <label class="form-field" id="h2h-draw-field"><span>H2H draws</span><input name="h2hDraw" type="number" min="0" max="100" placeholder="e.g. 1"></label>
+        <label class="form-field"><span id="h2h-away-label">H2H wins · side 2</span><input name="h2hAway" type="number" min="0" max="100" placeholder="e.g. 2"></label>
+      </div>
+      <div class="form-section-label form-label-spaced">REST, AVAILABILITY & VENUE <span>03</span></div>
+      <p class="form-help">Manual pre-event context only. Missing values are neutral; no injury or travel feed is connected.</p>
+      <div class="form-grid four-col common-context-fields">
+        <label class="form-field"><span id="rating-home-label">Side 1 Elo / power rating</span><input name="stat_ratingHome" type="number" min="500" max="3000" placeholder="e.g. 1550"></label>
+        <label class="form-field"><span id="rating-away-label">Side 2 Elo / power rating</span><input name="stat_ratingAway" type="number" min="500" max="3000" placeholder="e.g. 1480"></label>
+        <label class="form-field"><span id="rest-home-label">Side 1 rest days</span><input name="stat_restHome" type="number" min="0" max="30" placeholder="e.g. 4"></label>
+        <label class="form-field"><span id="rest-away-label">Side 2 rest days</span><input name="stat_restAway" type="number" min="0" max="30" placeholder="e.g. 5"></label>
+        <label class="form-field"><span id="availability-home-label">Side 1 availability risk <small>0–5</small></span><input name="stat_availabilityHome" type="number" min="0" max="5" step="0.5" placeholder="e.g. 1"></label>
+        <label class="form-field"><span id="availability-away-label">Side 2 availability risk <small>0–5</small></span><input name="stat_availabilityAway" type="number" min="0" max="5" step="0.5" placeholder="e.g. 0"></label>
+      </div>
+      <label class="neutral-venue-field"><input type="checkbox" name="stat_neutralVenue"><span>Neutral venue / no home advantage</span></label>
+      <div class="form-section-label form-label-spaced">SPORT-SPECIFIC PERFORMANCE <span>04</span></div>
+      <p class="form-help">Optional pre-event stats. Only fields relevant to the selected sport affect its starter model.</p>
+      <div class="form-grid two-col" id="sport-advanced-fields"></div>
+      <div class="form-section-label form-label-spaced">DECIMAL MARKET PRICES <span>05</span></div>
+      <p class="form-help" id="odds-help">These optional prices are manual only. Live The Odds API fixtures are fetched separately by the provider sync; SportyBet and football.com are not connected.</p>
+      <div id="bookmaker-fields"></div>
+      <div class="dialog-bottom"><span><i class="lock-dot"></i> Saved only in this browser</span><button class="button button-primary" type="submit">Analyze fixture <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
