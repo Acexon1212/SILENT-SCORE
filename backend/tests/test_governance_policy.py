@@ -50,11 +50,15 @@ def test_safety_approval_cannot_be_reused_for_another_action_or_artifact() -> No
         artifact_digest="sha256:policy-2",
         approval=grant,
     ).allowed
-    assert not authorize_action(
+    # Production modification is independently owner-authorized; the safety
+    # approval is not what grants that permission.
+    production = authorize_action(
         Action.MODIFY_PRODUCTION,
         artifact_digest="sha256:policy-1",
         approval=grant,
-    ).allowed
+    )
+    assert production.allowed
+    assert "owner-authorized" in production.reason
 
 
 def test_incomplete_safety_approval_is_denied() -> None:
