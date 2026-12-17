@@ -28,7 +28,18 @@ export default function App() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
+  useEffect(() => {
+    const element = bottomRef.current;
+    // Some mobile WebViews do not implement Element.scrollIntoView. Never let
+    // a cosmetic scroll operation crash the conversation after a valid reply.
+    if (element && typeof element.scrollIntoView === "function") {
+      try {
+        element.scrollIntoView({ behavior: "smooth", block: "end" });
+      } catch {
+        // Scrolling is optional; message rendering must continue.
+      }
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (!apiBase) { setBackendStatus("preview"); return; }
@@ -71,6 +82,13 @@ export default function App() {
     }
 
     const controller = new AbortController();
+    let timedOut = false;
+    // The backend provider has a 45-second timeout. Keep the browser request bounded too,
+    // including cold starts and intermediary network stalls.
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 60_000);
     abortRef.current = controller;
     setIsSending(true);
     try {
@@ -93,14 +111,20 @@ export default function App() {
       }
       setMessages((current) => [...current, { id: makeId(), role: "assistant", text: payload.message as string }]);
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (timedOut) {
+        setNotice("This request took too long and was stopped. Your message is still here; try again.");
+      } else if (error instanceof DOMException && error.name === "AbortError") {
         setNotice("Response stopped. You can continue with another message.");
       } else {
         setNotice(error instanceof Error ? error.message : "The AI service is temporarily unavailable.");
       }
     } finally {
-      if (abortRef.current === controller) abortRef.current = null;
-      setIsSending(false);
+      window.clearTimeout(timeoutId);
+      // An older aborted request must not clear the loading state of a newer request.
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setIsSending(false);
+      }
     }
   }
 
