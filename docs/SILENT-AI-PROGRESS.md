@@ -7,45 +7,46 @@
 
 - The original static prototype remains available at `/ai/app/`.
 - The React + TypeScript + Vite frontend source is in `/ai/next/`.
-- GitHub Actions successfully type-checks and builds the React frontend.
-- The GitHub Pages workflow builds the React app into `/ai/next/dist/` and publishes it with the existing SILENT Labs website.
-- FastAPI backend source, a health endpoint, strict chat request schemas and a bounded chat endpoint exist.
-- Backend CI tests have passed, including health, schema validation, normalized chat response, missing provider and redacted upstream failure tests.
-- The OpenRouter adapter is implemented with a server-side credential and a `data_collection: deny` routing preference.
-- No real provider key has been configured or used for a live end-to-end model request.
-- No backend hosting service has been deployed.
+- GitHub Actions frontend type-check/build passed on commit `fb2ccb5`.
+- GitHub Pages workflow successfully published the React app with the existing company website; the latest Pages run for the newest health-status code is being verified.
+- FastAPI backend is deployed as a separate free Render web service in Frankfurt: `https://silent-ai-api.onrender.com`.
+- Initial backend deployment succeeded; Render logs confirmed `GET /health` returned HTTP 200.
+- The frontend is configured to call the backend URL and checks `/health` to show whether a model credential is configured.
+- Backend request validation, provider adapter, CORS allowlist and basic per-IP throttling are implemented.
+- GitHub Actions backend tests passed for health, request validation, normalized chat responses, missing provider, redacted upstream errors and rate limiting. A health response typing regression was caught and corrected; the corrected commit's CI passed.
+- The backend has an OpenRouter adapter using server-side credentials and a `data_collection: deny` routing preference.
+- The backend currently has no model API key. It will safely return a clear unavailable response until a key is configured.
+- No model inference has been verified end-to-end yet.
 - No conversation database, account system, persistent memory, research search, file upload or external actions are enabled.
+- Render's free service can sleep when idle; the first request after sleep may take longer.
 
 ## Checkpoint status
 
 | ID | Status | Evidence / remaining work |
 |---|---|---|
 | 00 | Complete | Product and architecture documented |
-| 01 | Implemented; QA pending | React app builds; still needs manual Android, tablet and desktop visual review |
-| 02 | Implemented; tests passed | FastAPI health, configuration, schemas and CI tests |
-| 03 | Adapter implemented; live test pending | Add a provider key through a backend secret manager and verify a real response |
+| 01 | Implemented; device QA pending | React app builds and is published; manual Android, tablet and desktop review remains |
+| 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
+| 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Partial | Explicit CORS, request limits, timeout and redacted errors; production rate limiting and abuse controls remain |
-| 06 | Not started | Private backend deployment and end-to-end device validation |
+| 05 | Partial | Explicit CORS allowlist, bounded request schema, timeout, redacted errors and single-instance rate limiting; stronger shared rate limiting and abuse controls remain |
+| 06 | Deployed; end-to-end QA pending | Free Render service deployed; verify browser CORS, model-ready state and actual response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
 | 17–19 | Not started | Permissioned integrations, observability and public beta |
 
-## Current preview
+## Live endpoints
 
-The React interface is published under the SILENT AI page at:
+- Frontend: `https://acexon1212.github.io/SILENT-SCORE/ai/next/dist/`
+- Backend health: `https://silent-ai-api.onrender.com/health`
+- Backend chat: `POST https://silent-ai-api.onrender.com/api/v1/chat`
+- Render service dashboard: `https://dashboard.render.com/web/srv-dchs2ek0916s73ecbo90`
 
-`https://acexon1212.github.io/SILENT-SCORE/ai/next/dist/`
+The frontend must never receive the model provider API key.
 
-It remains in preview mode until a backend URL is configured at build time. The browser must never receive the model provider API key.
+## Next required action
 
-## Next required actions
-
-1. Review the deployed interface on an Android phone and a desktop browser.
-2. Configure the OpenRouter API key as a backend secret only; never commit it or send it in chat.
-3. Complete production rate limiting and privacy checks before making the backend public.
-4. Deploy the API privately for initial testing and set the frontend's public API URL only after the API is safe to expose.
-5. Verify one real model response through the backend before marking Checkpoint 03 complete.
+Configure `SILENT_MODEL_API_KEY` and (optionally) `SILENT_MODEL_ID` in the Render service's Environment settings. Never commit a real key or put it in a `VITE_*` frontend variable. Then test one real chat request from the browser and inspect provider response, latency, limits and data handling.
 
 ## Release rule
 
