@@ -29,7 +29,7 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Partial; governance policy core added | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Owner authentication, durable approval records, audit trail, protected production write/deploy integration and abuse controls remain |
+| 05 | Partial; governance policy core and owner-auth foundation in progress | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Owner authentication, durable policy-approval records, audit trail, protected production write/deploy integration and abuse controls remain |
 | 06 | Deployed; end-to-end QA pending | Free Render service deployed; verify browser CORS, model-ready state and actual response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
@@ -63,20 +63,24 @@ The owner has approved the following operating policy. This is a documented gove
 | Self-critique, challenge and improvement proposals | Allowed |
 | Isolated experiments and evaluations | Allowed within approved resource/data limits |
 | Prepare production code patches | Allowed |
-| Modify production code | Ask first; explicit owner approval required before changes are applied |
+| Modify production code | Allowed autonomously within approved product scope; changes must be traceable |
 | Propose core safety-rule changes | Allowed as proposals only |
-| Apply core safety-rule changes | Owner approval of the exact change required |
-| Deploy a new production version | Approval required for every deployment |
-| Automatic production deployment | Not allowed |
+| Apply core safety-rule changes | Exact owner approval required |
+| Deploy a production version | Allowed autonomously when mandatory release gates pass |
+| Disable critical security/privacy/release gates | Not authorized |
 
-Approval must be explicit and tied to the exact code/policy version or deployment artifact. Passing tests, silence or previous approvals do not grant permission. Research autonomy does not grant access to private accounts, credentials, paid resources or unrestricted external actions.
+The owner has removed per-change approval requirements for production code modifications and deployments. This is documented authority; infrastructure configuration and enforcement must still be verified. It does not grant access to unrelated private accounts, credentials, paid resources or unrestricted external actions.
 
-### Governance implementation still required
+### Updated autonomy policy — 2026-12-17
 
-- Enforce production write and deployment permissions outside model prompts.
+Production code changes and deployments are owner-authorized for autonomous operation without per-change approval. Core safety-rule changes remain proposal-only and require explicit approval of the exact diff. Critical legal, privacy, security, test-integrity and release gates remain mandatory and cannot be bypassed or disabled. Each production change must retain commit traceability, test evidence, deployment records and rollback metadata.
+
+## Governance implementation still required
+
+- Enforce scoped production write and deployment permissions outside model prompts.
 - Keep autonomous research/experiment credentials separate from production credentials.
-- Add human-reviewed change proposals and version-specific deployment approvals.
-- Add audit records for proposals, approvers, commits, test results and deployments.
+- Add autonomous release orchestration with required quality/security gates and version-specific audit records.
+- Add audit records for actor/service identity, commits, test results, policy approvals and deployments.
 - Test rejection paths, approval bypass attempts and rollback to the last approved version.
 
 These controls are not yet implemented merely because the policy is documented.
