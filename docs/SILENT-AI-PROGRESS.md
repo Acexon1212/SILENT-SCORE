@@ -29,7 +29,7 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Governance foundation deployed; 05.6 repository executor in review | Owner authentication, hash-chained Supabase audit storage, protected audit endpoints and readiness checks are implemented. Live `/ready` HTTP verification remains unconfirmed. The draft-only GitHub App executor is in PR #3 with 57 passing backend tests; activation and release-gate setup remain |
+| 05 | Governance foundation deployed; 05.6 repository executor in review | Owner authentication, hash-chained Supabase audit storage, protected audit endpoints and readiness checks are implemented. Live `/ready` HTTP verification remains unconfirmed. The draft-only GitHub App executor is in PR #3 with 59 passing backend tests; activation and release-gate setup remain |
 | 06 | Backend deployed and health-checked; live inference QA pending | Render deployment `7d89526` is live; Render logs confirm `/health` HTTP 200. Verify non-empty model credential and a real browser chat response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
@@ -151,6 +151,6 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - Path allowlist, protected-file denylist, duplicate-path validation, 20-file limit and 150 KB aggregate patch limit are enforced.
 - Core safety policy, owner authentication, audit storage, governance runtime and executor files are blocked from this write path. `.github/workflows`, frontend paths, environment files, private keys and database files are excluded.
 - Added a main-branch release workflow that triggers only after the backend CI workflow completes successfully. It requires the `RENDER_DEPLOY_HOOK_URL` GitHub Actions secret and does not check out pull-request code.
-- PR #3 is open: https://github.com/Acexon1212/SILENT-SCORE/pull/3. The latest backend CI run on commit `f772aaa6339cf8e3be3eec386df8981359efa0c5` passed: **58 tests passed**.
+- PR #3 is open: https://github.com/Acexon1212/SILENT-SCORE/pull/3. The latest backend CI run on commit `09ef734f2f2a94e232cc3ec227895b71fa229757` passed: **59 tests passed**.
 - **Not yet activated:** the GitHub App must be created/installed and its three credentials added to Render. Render Auto-Deploy is still set to every commit; it must be turned off before merge, and the Render Deploy Hook URL must be added as a GitHub Actions secret.
 - The PR is not merged or deployed. The live service remains on the last previously deployed revision.

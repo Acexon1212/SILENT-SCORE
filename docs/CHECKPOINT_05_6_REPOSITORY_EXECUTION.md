@@ -62,7 +62,7 @@ Endpoint:
 `https://silent-ai-api.onrender.com/api/v1/admin/repository/pull-requests`
 
 The response includes a draft PR URL, branch, base commit, patch commit, and
-artifact digest. The current CI run on the latest PR commit passed with 58 backend tests. Review, merge, and deployment remain distinct actions. No
+artifact digest. The current CI run on the latest PR commit passed with 59 backend tests. Review, merge, and deployment remain distinct actions. No
 owner token or GitHub App private key is included in endpoint responses.
 
 ## Release-gate blocker
