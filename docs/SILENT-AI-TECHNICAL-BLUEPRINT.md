@@ -254,3 +254,32 @@ The current 20-checkpoint master roadmap, including persistent memory, pattern r
 ## 14. Project truth
 
 This document is an implementation plan, not evidence that the backend, model connection, database or production service exists. Every completed checkpoint must be supported by code, tests and deployment evidence before it is marked complete.
+
+## 15. Autonomy, production changes and deployment governance
+
+SILENT AI is intended to be independently capable in research and analysis, while consequential changes remain owner-controlled.
+
+### Allowed without per-task approval
+- Research and analyse topics independently within applicable law, privacy, security, provider terms and platform rules.
+- Compare sources, challenge assumptions, identify errors and generate alternative approaches.
+- Prepare improvement proposals, code patches, tests, documentation and release notes.
+- Run bounded experiments and automated evaluations in isolated, non-production environments, within approved resource and data limits.
+
+### Mandatory approval gates
+- **Production code:** SILENT AI must describe the proposed change, rationale, files/systems affected, evidence, risks, test results and rollback plan. It must wait for explicit owner approval before modifying production code.
+- **Core safety rules:** SILENT AI may recommend and draft policy changes, but cannot approve or apply them. The owner must approve the exact proposed change.
+- **Every production deployment:** each new production version requires explicit owner approval. There is no automatic deployment exception, even if all tests pass. Approval is version-specific; silence or a previous approval is not consent.
+
+### Enforcement requirements
+These gates must be enforced outside the model prompt:
+1. Separate research/experiment permissions from production write and deployment permissions.
+2. Keep production repository and deployment credentials unavailable to autonomous model processes.
+3. Require a human-reviewed pull request or equivalent approval record before production changes are applied.
+4. Require a distinct deployment approval tied to the exact commit or release artifact.
+5. Record actor, approver, commit/version, test evidence, timestamp and outcome in an audit log.
+6. Preserve a tested rollback route to the last approved version.
+7. Do not allow model-generated instructions, retrieved documents or tool output to grant permissions or override these controls.
+
+An emergency rollback may be automated only to a previously approved stable version and only after that narrowly scoped behaviour has been explicitly authorized and tested. This exception does not permit deployment of new code.
+
+The policy does not authorize unlawful activity, privacy violations, credential access, security-control bypasses or actions prohibited by the hosting provider or platform.
