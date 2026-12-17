@@ -67,23 +67,25 @@ owner token or GitHub App private key is included in endpoint responses.
 
 ## Release-gate blocker
 
-The Render service was observed with automatic deployment configured for
-**every commit**. That permits a production deploy to start before GitHub
-Actions has finished. Before merging code that relies on the CI-gated release
-path, the owner must:
+The Render service was observed with Auto-Deploy set to **On Commit**. This
+allows a production deployment to begin as soon as a commit reaches `main`,
+before GitHub Actions has completed. The owner must change the existing
+service's setting before merging this PR:
 
-1. Turn off Render's **Auto-Deploy** for the `silent-ai-api` service.
-2. Create a Render Deploy Hook for that service.
-3. Add its URL as the GitHub Actions repository secret
-   `RENDER_DEPLOY_HOOK_URL`.
+1. Open the [silent-ai-api Render service](https://dashboard.render.com/web/srv-dchs2ek0916s73ecbo90).
+2. Open **Settings** and locate **Auto-Deploy**.
+3. Select **After CI Checks Pass** and save.
 
-The repository now contains a deployment workflow that runs only after the
-main-branch backend checks complete successfully. It requires the
-`RENDER_DEPLOY_HOOK_URL` GitHub Actions secret and fails closed when it is
-missing. It does not check out or execute pull-request code.
+Render's native mode waits for repository CI checks to complete and proceeds
+only when they pass. This removes the need for a deploy-hook URL or an extra
+GitHub Actions secret. Do not leave the service on **On Commit**.
 
-The workflow is not yet safe to activate while Render Auto-Deploy remains set
-to every commit. The owner must turn off Render Auto-Deploy before merging this
-PR, then add the Deploy Hook URL as the repository secret. Until both actions
-are completed, the repository's current Render auto-deploy setting remains a
-release-gate bypass.
+The backend test workflow runs on pull requests and pushes to `main`. Once
+the PR is merged, the main-branch run supplies the checks Render waits for.
+Keep production releases tied to that tested commit and verify the deployed
+service's readiness after the release.
+
+This setting must be changed by the owner in Render because the connected
+Render management interface currently supports inspecting the service, not
+changing its Auto-Deploy mode. The repository PR remains unmerged and the live
+backend remains on its previous deployed revision.
