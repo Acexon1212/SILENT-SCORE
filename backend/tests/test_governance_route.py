@@ -27,3 +27,21 @@ def test_governance_audit_endpoint_requires_owner_authentication(monkeypatch, tm
     )
     assert valid.status_code == 200
     assert valid.json() == {"events": []}
+
+
+def test_governance_audit_verify_endpoint_is_owner_protected(monkeypatch) -> None:
+    from app.api.routes import governance
+
+    monkeypatch.setenv("SILENT_OWNER_TOKEN", "correct-secret")
+    monkeypatch.setattr(governance, "verify_chain", lambda: True)
+    client = TestClient(app)
+
+    denied = client.get("/api/v1/admin/governance/audit/verify")
+    assert denied.status_code == 401
+
+    allowed = client.get(
+        "/api/v1/admin/governance/audit/verify",
+        headers={"Authorization": "Bearer correct-secret"},
+    )
+    assert allowed.status_code == 200
+    assert allowed.json() == {"valid": True}
