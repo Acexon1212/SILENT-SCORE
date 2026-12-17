@@ -17,7 +17,7 @@ limits, and duplicate-path checks. The executor cannot merge or deploy.
 The executor rejects edits to the core safety policy, owner authentication,
 audit storage, governance runtime, and itself. It also cannot modify
 `.github/workflows`, deployment files, frontend code, or files outside the
-approved backend/docs paths. Safety-policy changes remain proposal-only.
+approved research/analysis modules under `backend/app/research/` and `backend/app/analysis/`, backend tests and docs. Safety-policy changes remain proposal-only.
 
 ## Required GitHub App installation
 

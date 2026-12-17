@@ -19,7 +19,7 @@ def test_repository_executor_endpoint_requires_owner_authentication(monkeypatch,
     payload = {
         "title": "Add a safe module",
         "summary": "An audited draft PR.",
-        "files": [{"path": "backend/app/example.py", "content": "VALUE = 1\n"}],
+        "files": [{"path": "backend/app/research/example.py", "content": "VALUE = 1\n"}],
     }
 
     denied = client.post("/api/v1/admin/repository/pull-requests", json=payload)
@@ -45,7 +45,7 @@ def test_repository_endpoint_rejects_unknown_request_fields(monkeypatch) -> None
         json={
             "title": "Bad",
             "summary": "Extra field should fail.",
-            "files": [{"path": "backend/app/example.py", "content": "VALUE = 1\n"}],
+            "files": [{"path": "backend/app/research/example.py", "content": "VALUE = 1\n"}],
             "execute_shell": "rm -rf /",
         },
         headers={"Authorization": "Bearer owner-test-token"},

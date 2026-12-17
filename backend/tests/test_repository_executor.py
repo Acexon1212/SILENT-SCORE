@@ -7,7 +7,7 @@ from app.governance import repository_executor as executor
 
 def test_patch_digest_is_stable_for_file_order() -> None:
     first = [
-        {"path": "backend/app/alpha.py", "content": "alpha = 1\n"},
+        {"path": "backend/app/research/alpha.py", "content": "alpha = 1\n"},
         {"path": "backend/tests/test_alpha.py", "content": "def test_alpha(): pass\n"},
     ]
     second = list(reversed(first))
@@ -29,6 +29,17 @@ def test_patch_digest_is_stable_for_file_order() -> None:
         "backend/app/governance/audit.py",
         "backend/app/governance/runtime.py",
         "backend/app/governance/repository_executor.py",
+        "backend/app/main.py",
+        "backend/app/api/routes/repository.py",
+        "backend/app/api/routes/chat.py",
+        "backend/app/schemas/repository.py",
+        "backend/pyproject.toml",
+        "backend/app/other_module.py",
+    "backend/app/main.py",
+    "backend/app/api/routes/repository.py",
+    "backend/app/api/routes/chat.py",
+    "backend/app/schemas/repository.py",
+    "backend/pyproject.toml",
     ],
 )
 def test_patch_rejects_unsafe_or_protected_paths(path: str) -> None:
@@ -46,8 +57,8 @@ def test_patch_rejects_duplicate_paths() -> None:
             title="Duplicate",
             summary="Duplicate file path.",
             files=[
-                {"path": "backend/app/a.py", "content": "a = 1\n"},
-                {"path": "backend/app/a.py", "content": "a = 2\n"},
+                {"path": "backend/app/research/a.py", "content": "a = 1\n"},
+                {"path": "backend/app/research/a.py", "content": "a = 2\n"},
             ],
         )
 
@@ -58,7 +69,7 @@ def test_patch_rejects_total_size_over_limit() -> None:
             title="Large patch",
             summary="Over size limit.",
             files=[
-                {"path": f"backend/app/file_{index}.py", "content": "x" * 50_000}
+                {"path": f"backend/app/research/file_{index}.py", "content": "x" * 50_000}
                 for index in range(4)
             ],
         )
@@ -102,7 +113,7 @@ def test_executor_builds_a_draft_pr_without_touching_main(monkeypatch) -> None:
     result = executor.create_draft_pull_request(
         title="Add research module",
         summary="Adds a small research helper and tests.",
-        files=[{"path": "backend/app/research.py", "content": "VALUE = 1\n"}],
+        files=[{"path": "backend/app/research/market_notes.py", "content": "VALUE = 1\n"}],
     )
 
     assert result["number"] == 12
@@ -120,7 +131,7 @@ def test_executor_builds_a_draft_pr_without_touching_main(monkeypatch) -> None:
 
 def test_executor_limits_file_count() -> None:
     files = [
-        {"path": f"backend/app/file_{index}.py", "content": "VALUE = 1\n"}
+        {"path": f"backend/app/research/file_{index}.py", "content": "VALUE = 1\n"}
         for index in range(executor.MAX_FILES + 1)
     ]
     with pytest.raises(executor.RepositoryPatchRejected, match="between"):

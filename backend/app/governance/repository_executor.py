@@ -19,7 +19,7 @@ BASE_BRANCH = "main"
 MAX_FILES = 20
 MAX_FILE_BYTES = 65_536
 MAX_PATCH_BYTES = 150_000
-_ALLOWED_PREFIXES = ("backend/app/", "backend/tests/", "docs/")
+_ALLOWED_PREFIXES = ("backend/app/research/", "backend/app/analysis/", "backend/tests/", "docs/")
 _ALLOWED_EXACT = {"README.md"}
 _PROTECTED_PATHS = {
     "backend/app/governance/policy.py",
@@ -27,6 +27,11 @@ _PROTECTED_PATHS = {
     "backend/app/governance/audit.py",
     "backend/app/governance/runtime.py",
     "backend/app/governance/repository_executor.py",
+    "backend/app/main.py",
+    "backend/app/api/routes/repository.py",
+    "backend/app/api/routes/chat.py",
+    "backend/app/schemas/repository.py",
+    "backend/pyproject.toml",
 }
 _BRANCH_RE = re.compile(r"^silent-ai/patch-[a-f0-9]{12}-[a-f0-9]{6}$")
 
