@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 
 type Mode = "assistant" | "research" | "projects";
 type Message = { id: string; role: "user" | "assistant"; text: string };
+type BackendStatus = "preview" | "checking" | "ready" | "needs-key" | "offline";
 const suggestions = [
   { icon: "⌁", title: "Think through a problem", prompt: "Help me think through a difficult problem. Challenge my assumptions and show your reasoning." },
   { icon: "⌕", title: "Research with evidence", prompt: "Help me research a topic. Separate verified facts from assumptions and identify useful sources." },
@@ -21,12 +22,27 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>("checking");
   const abortRef = useRef<AbortController | null>(null);
   const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
+
+  useEffect(() => {
+    if (!apiBase) { setBackendStatus("preview"); return; }
+    let active = true;
+    setBackendStatus("checking");
+    fetch(`${apiBase}/health`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Backend health check failed");
+        return response.json() as Promise<{ model_configured?: boolean }>;
+      })
+      .then((health) => { if (active) setBackendStatus(health.model_configured ? "ready" : "needs-key"); })
+      .catch(() => { if (active) setBackendStatus("offline"); });
+    return () => { active = false; };
+  }, [apiBase]);
 
   function newConversation() {
     abortRef.current?.abort();
@@ -127,7 +143,7 @@ export default function App() {
             <span className="crumb">SILENT <b>/</b> INTELLIGENCE</span>
           </div>
           <div className="top-actions">
-            <span className="status"><span className="status-dot" /> {apiBase ? "API ENDPOINT SET" : "FRONTEND PREVIEW"}</span>
+            <span className="status"><span className="status-dot" /> {backendStatus === "ready" ? "MODEL READY" : backendStatus === "needs-key" ? "BACKEND READY · KEY REQUIRED" : backendStatus === "offline" ? "BACKEND OFFLINE" : backendStatus === "checking" ? "CONNECTING" : "FRONTEND PREVIEW"}</span>
             <button className="icon-button" aria-label="Open settings" onClick={() => setSettingsOpen(true)}>⚙</button>
           </div>
         </header>
@@ -156,7 +172,7 @@ export default function App() {
               {messages.map((message) => (
                 <article className={`message ${message.role}`} key={message.id}>
                   <div className="message-avatar">{message.role === "user" ? "YOU" : "S"}</div>
-                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "SILENT AI · PREVIEW"}</div><p>{message.text}</p></div>
+                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "SILENT AI"}</div><p>{message.text}</p></div>
                 </article>
               ))}
               {notice && <div className="preview-notice"><span>i</span><p>{notice}</p></div>}
@@ -170,14 +186,14 @@ export default function App() {
             <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onComposerKeyDown} placeholder="Ask a question or explore an idea…" rows={2} aria-label="Message SILENT AI" />
             <div className="composer-footer"><span><kbd>Enter</kbd> to send <span className="muted">·</span> <kbd>Shift + Enter</kbd> for a new line</span>{isSending ? <button className="send-button stop-button" type="button" onClick={stopResponse}>Stop <span>■</span></button> : <button className="send-button" type="submit" disabled={!draft.trim()}>Send <span>↗</span></button>}</div>
           </form>
-          <p className="disclaimer">Preview interface only. Messages are not sent to an AI model or stored on a server.</p>
+          <p className="disclaimer">{apiBase ? "Messages are sent to the SILENT AI backend and, when configured, its selected model provider. SILENT Labs does not currently store conversation history." : "Preview interface only. Messages are not sent to an AI model or stored on a server."}</p>
         </footer>
       </main>
 
       {settingsOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
         <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
           <div className="modal-heading"><div><span className="eyebrow">WORKSPACE</span><h2 id="settings-title">Settings</h2></div><button className="icon-button" onClick={() => setSettingsOpen(false)} aria-label="Close settings">×</button></div>
-          <div className="setting-row"><div><strong>Model connection</strong><p>{apiBase ? "A backend URL is configured. The model provider is checked when you send a message." : "No backend URL is configured in this preview."}</p></div><span className="pill">NOT CONNECTED</span></div>
+          <div className="setting-row"><div><strong>Model connection</strong><p>{backendStatus === "ready" ? "Backend and model credential are configured. A real request still depends on provider availability." : backendStatus === "needs-key" ? "Backend is online. Add the provider key in the backend secret settings to enable responses." : backendStatus === "offline" ? "The backend could not be reached. It may be waking from the free hosting sleep state." : backendStatus === "checking" ? "Checking backend availability…" : "No backend URL is configured in this preview."}</p></div><span className="pill">{backendStatus === "ready" ? "READY" : backendStatus === "needs-key" ? "KEY REQUIRED" : backendStatus === "offline" ? "OFFLINE" : backendStatus === "checking" ? "CHECKING" : "PREVIEW"}</span></div>
           <div className="setting-row"><div><strong>Memory</strong><p>Long-term memory is not enabled. This preview keeps messages in page memory only.</p></div><span className="pill">OFF</span></div>
           <div className="setting-row"><div><strong>Privacy</strong><p>No account or server-side conversation history is enabled. External actions remain disabled.</p></div><span className="pill">SESSION ONLY</span></div>
           <button className="modal-done" onClick={() => setSettingsOpen(false)}>Done</button>
