@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,7 +25,12 @@ app.add_middleware(
 @app.get("/health", tags=["system"])
 async def health() -> dict[str, str]:
     """Liveness only; intentionally reveals no provider or secret configuration."""
-    return {"status": "ok", "service": "silent-ai-api", "api_version": "v1"}
+    return {
+        "status": "ok",
+        "service": "silent-ai-api",
+        "api_version": "v1",
+        "model_configured": bool(os.getenv("SILENT_MODEL_API_KEY", "").strip()),
+    }
 
 
 app.include_router(chat_router)
