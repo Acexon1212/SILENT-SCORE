@@ -35,11 +35,6 @@ def test_patch_digest_is_stable_for_file_order() -> None:
         "backend/app/schemas/repository.py",
         "backend/pyproject.toml",
         "backend/app/other_module.py",
-    "backend/app/main.py",
-    "backend/app/api/routes/repository.py",
-    "backend/app/api/routes/chat.py",
-    "backend/app/schemas/repository.py",
-    "backend/pyproject.toml",
     ],
 )
 def test_patch_rejects_unsafe_or_protected_paths(path: str) -> None:
@@ -188,5 +183,21 @@ def test_pull_request_title_must_be_single_line(monkeypatch) -> None:
         executor.create_draft_pull_request(
             title="Unsafe title\\nsecond line",
             summary="The title must stay on one line.",
-            files=[{"path": "backend/app/example.py", "content": "VALUE = 1\\n"}],
+            files=[{"path": "backend/app/research/example.py", "content": "VALUE = 1\\n"}],
         )
+
+
+
+def test_patch_allows_only_documented_working_areas() -> None:
+    digest = executor.patch_digest(
+        title="Research patch",
+        summary="Touches only the intended research and documentation scopes.",
+        files=[
+            {"path": "backend/app/research/notes.py", "content": "NOTES = True\\n"},
+            {"path": "backend/app/analysis/signals.py", "content": "SIGNALS = True\\n"},
+            {"path": "backend/tests/test_notes.py", "content": "def test_notes(): pass\\n"},
+            {"path": "docs/notes.md", "content": "# Notes\\n"},
+            {"path": "README.md", "content": "# SILENT Labs\\n"},
+        ],
+    )
+    assert len(digest) == 64
