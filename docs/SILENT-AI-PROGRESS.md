@@ -29,8 +29,8 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Partial; governance policy core, owner authentication primitive and hash-chained audit store implemented; persistent production storage and release enforcement remain | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Durable policy-approval records, owner-auth secret provisioning, persistent production storage verification, protected production write/deploy integration and abuse controls remain |
-| 06 | Deployed; end-to-end QA pending | Free Render service deployed; verify browser CORS, model-ready state and actual response |
+| 05 | Governance foundation implemented and deployed; full checkpoint remains open | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Durable policy-approval records, owner-auth secret provisioning, persistent production storage verification, protected production write/deploy integration and abuse controls remain |
+| 06 | Backend deployed and health-checked; live inference QA pending | Render deployment `7d89526` is live; Render logs confirm `/health` HTTP 200. Verify non-empty model credential and a real browser chat response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
 | 17–19 | Not started | Permissioned integrations, observability and public beta |
@@ -113,3 +113,16 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - Core safety-policy changes are denied unless a trusted verifier confirms an exact approval for the exact artifact.
 - Added failure-path and execution tests.
 - **Exit condition still pending:** route every real production write/deployment executor through this wrapper, provision durable audit storage and owner authentication, and pass end-to-end abuse/bypass tests.
+
+
+## Verified breakthrough — 2026-12-17
+
+- Corrected the governance policy tests to match the owner's autonomous production-change/deployment authority; core safety-policy changes remain exact-owner-approval only.
+- Added an audited runtime wrapper that records authorization before executing an operation, denies unapproved safety-policy changes, blocks execution when audit storage is unavailable, and records failed operations.
+- Fixed a concurrent-writer race in the SQLite audit log by serializing writers with `BEGIN IMMEDIATE`; added a 24-writer concurrency test.
+- Added endpoint tests proving the governance audit route fails closed when owner authentication is unconfigured, rejects missing/invalid tokens, and accepts the configured owner token.
+- Latest backend CI on commit `7d89526d9a9434c11b7263370a7655a60c8855d` passed: **31 tests passed**.
+- Render deployment for commit `7d89526d9a9434c11b7263370a7655a60c8855d` is live; service logs confirm `GET /health` returned HTTP 200 after release.
+- **Production governance is not yet fully operational:** Render currently has no `SILENT_OWNER_TOKEN` or `SILENT_AUDIT_DB_PATH` environment variable, no persistent disk is attached, and the runtime wrapper is not yet connected to a repository/deployment executor. The audit database therefore remains on ephemeral local storage until durable storage is configured.
+- Render auto-deploy is currently set to deploy on every commit (`autoDeployTrigger=commit`), not after CI checks pass. Configure Render's deployment policy to wait for successful CI checks before future production releases.
+- The `SILENT_MODEL_API_KEY` environment-variable name exists, but its value is not visible through the management connection; live model inference has not been verified in this checkpoint.
