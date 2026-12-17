@@ -6,10 +6,12 @@ on:
     paths:
       - "ai/next/**"
       - ".github/workflows/silent-ai-frontend.yml"
+      - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "ai/next/**"
       - ".github/workflows/silent-ai-frontend.yml"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
