@@ -24,6 +24,18 @@ The request sets OpenRouter's `provider.data_collection=deny` preference. This f
 
 Do not put API keys in the React frontend, GitHub files, issue comments or chat messages. The example environment file contains blank placeholders only.
 
+## Owner authentication foundation
+
+Protected governance routes can use the `require_owner` dependency from
+`app.governance.owner_auth`. Configure `SILENT_OWNER_TOKEN` only in the
+backend secret manager. The dependency fails closed with HTTP 503 when the
+secret is not configured and HTTP 401 for missing or invalid bearer tokens.
+Never place this token in frontend code, source control, prompts or chat.
+
+This is an authentication primitive, not yet a complete approval-management
+system. Durable approval records, token rotation, audit events, recovery and
+route-level integration remain subsequent work.
+
 ## Current limits
 
 - No account authentication or per-user quotas yet.
