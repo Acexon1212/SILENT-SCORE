@@ -1,8 +1,9 @@
-"""Fail-closed authorization policy for SILENT AI actions.
+"""Authorization policy for SILENT AI autonomous operations.
 
-This module is a policy decision layer only. It does not authenticate users,
-persist approvals, or execute operations. Production integrations must obtain
-approval records from a trusted owner-authenticated service.
+Production code changes and deployments are owner-authorized for autonomous
+operation. Core safety-policy changes remain owner-approved proposals. This
+module does not itself authenticate users, persist audit events, or execute
+operations; callers must enforce those controls separately.
 """
 from dataclasses import dataclass
 from enum import StrEnum
@@ -38,7 +39,6 @@ class PolicyDecision:
 _APPROVAL_REQUIRED = {
     Action.MODIFY_PRODUCTION,
     Action.CHANGE_SAFETY_POLICY,
-    Action.DEPLOY_PRODUCTION,
 }
 
 _AUTONOMOUS_ALLOWED = {
@@ -47,6 +47,8 @@ _AUTONOMOUS_ALLOWED = {
     Action.SELF_CRITIQUE,
     Action.PREPARE_PATCH,
     Action.RUN_ISOLATED_TESTS,
+    Action.MODIFY_PRODUCTION,
+    Action.DEPLOY_PRODUCTION,
 }
 
 
@@ -58,13 +60,12 @@ def authorize_action(
 ) -> PolicyDecision:
     """Decide whether an operation is permitted; unknown cases fail closed.
 
-    Approval must be owner-issued by a trusted layer and match both the exact
-    action and artifact digest. This function deliberately does not decide
-    whether an approver is truly the owner; authentication and persistence
-    belong to the future approval service.
+    Production modification and deployment are autonomously permitted under
+    the owner-authorized policy. Core safety-policy changes require an exact
+    artifact approval verified by a trusted owner-authenticated layer.
     """
     if action in _AUTONOMOUS_ALLOWED:
-        return PolicyDecision(True, "Action is permitted within configured boundaries.")
+        return PolicyDecision(True, "Action is permitted under the owner-authorized autonomy policy.")
 
     if action not in _APPROVAL_REQUIRED:
         return PolicyDecision(False, "Unknown action; denied by default.")
