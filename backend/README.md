@@ -38,7 +38,7 @@ SQLite is the local development default. Production can use the Supabase backend
 - `SILENT_AUDIT_API_SECRET` (independent high-entropy secret, backend only)
 - `SILENT_OWNER_TOKEN`
 
-The Supabase schema is isolated in the non-exposed `silent_private` schema. Public RPC wrappers require the separate audit-secret header, use a fixed search path, and only expose append/read/verify operations. The audit event table has RLS enabled, no direct role grants and an update/delete rejection trigger. Hash chaining is serialized in PostgreSQL with an advisory transaction lock. Run `sql/silent_governance_audit.sql` when provisioning a new project; replace its secret-hash placeholder with SHA-256 of the configured audit API secret.
+The Supabase schema is isolated in the non-exposed `silent_private` schema. Public RPC wrappers require the separate audit-secret header, use a fixed search path, and only expose append/read/verify operations. The audit event table has RLS enabled, secret-gated SELECT/INSERT policies, no UPDATE/DELETE grants and an update/delete rejection trigger. Public RPCs run as SECURITY INVOKER; the secret-check helper lives in the non-exposed schema. Hash chaining is serialized in PostgreSQL with an advisory transaction lock. Run `sql/silent_governance_audit.sql` when provisioning a new project; replace its secret-hash placeholder with SHA-256 of the configured audit API secret.
 
 Never put these values in the frontend, source control, prompts or chat. Do not configure a service-role key in the application unless a later feature demonstrably requires it.
 
