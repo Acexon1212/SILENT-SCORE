@@ -23,7 +23,7 @@ app.add_middleware(
 
 
 @app.get("/health", tags=["system"])
-async def health() -> dict[str, str]:
+async def health() -> dict[str, str | bool]:
     """Liveness only; intentionally reveals no provider or secret configuration."""
     return {
         "status": "ok",
