@@ -39,7 +39,7 @@
 
 - Added `backend/app/governance/policy.py` with explicit action categories.
 - Independent research, analysis, self-critique, patch preparation and isolated tests are permitted by policy.
-- Production modification, safety-policy changes and every production deployment require a matching approval for the exact action and artifact digest.
+- Production modifications and deployments are autonomous under owner-authorized policy; core safety-policy changes require exact owner approval.
 - Unknown actions and incomplete/mismatched approvals fail closed.
 - Added unit tests for autonomous permissions, approval requirements, exact-artifact matching and incomplete approvals.
 - **Security limitation:** this is a policy decision core, not yet a complete approval system. It does not authenticate the owner, persist approval records, create an audit trail, or connect to production repository/deployment credentials. A supplied approval object is not proof of owner identity until a trusted approval service verifies it. No public approval endpoint has been exposed.
@@ -69,7 +69,7 @@ The owner has approved the following operating policy. This is a documented gove
 | Deploy a production version | Allowed autonomously when mandatory release gates pass |
 | Disable critical security/privacy/release gates | Not authorized |
 
-The owner has removed per-change approval requirements for production code modifications and deployments. This is documented authority; infrastructure configuration and enforcement must still be verified. It does not grant access to unrelated private accounts, credentials, paid resources or unrestricted external actions.
+The owner has removed per-change approval requirements for production code modifications and deployments. The policy module reflects this authority, but enforcement at execution boundaries and infrastructure configuration remain to be verified. It does not grant access to unrelated private accounts, credentials, paid resources or unrestricted external actions.
 
 ### Updated autonomy policy — 2026-12-17
 
