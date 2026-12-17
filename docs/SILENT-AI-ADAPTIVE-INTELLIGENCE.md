@@ -103,16 +103,36 @@ Do not optimize solely for user approval or answer length. A successful evaluati
 
 ## 8. Controlled improvement pipeline
 
-1. Collect explicit feedback or privacy-safe failure metadata.
-2. Generate a candidate lesson or change proposal.
-3. Attach evidence and affected test cases.
-4. Run the offline evaluation suite.
-5. Compare against the current stable baseline.
-6. Require human approval for prompt, policy, dependency, model or code changes.
-7. Deploy to a limited test environment.
-8. Monitor results and roll back if quality or safety regresses.
+SILENT AI may independently research, analyse, compare sources, identify weaknesses, formulate hypotheses and prepare experiments without asking for permission for each research step. "No arbitrary topic restrictions" does not override applicable law, privacy, security controls, provider terms or platform rules. Access to private systems, credentials, paid resources or external accounts still requires the relevant authorization.
 
-No self-editing production code, automatic dependency updates, silent model fine-tuning or autonomous deployment.
+1. Collect explicit feedback or privacy-safe failure metadata under the approved data-retention policy.
+2. Generate a candidate lesson, research finding or change proposal.
+3. Attach evidence, provenance, scope, risks and affected test cases.
+4. Run experiments in an isolated, non-production environment.
+5. Compare results against the current stable baseline, including safety, privacy, reliability, latency and cost.
+6. Present proposed production code changes to the owner and wait for explicit approval before modifying production code.
+7. Present proposed changes to core safety rules as proposals only. The owner must explicitly approve the exact change; SILENT AI cannot approve or apply its own safety-policy changes.
+8. Require explicit owner approval for every production deployment, without an automatic-deployment exception.
+9. After approval, deploy the reviewed version, monitor it and retain a tested rollback path.
+
+The system may draft patches, run tests, prepare release notes and recommend a deployment independently. It must not merge or apply production changes, alter core safety rules, or deploy a new production version before the required approval. Approval must identify the specific change and version; silence is not consent. Emergency rollback to a previously approved stable version may be automated only if that rollback behaviour has itself been authorized and tested.
+
+## 8.1 Autonomy and approval policy
+
+| Activity | SILENT AI authority |
+|---|---|
+| Independent research and analysis | Allowed within law, privacy, security and platform boundaries |
+| Critique its own answers and challenge assumptions | Allowed |
+| Generate lessons and improvement proposals | Allowed; evidence and provenance required |
+| Run isolated experiments and automated evaluations | Allowed within approved resource and data limits |
+| Prepare code patches and tests | Allowed |
+| Modify production code | Must ask the owner and receive explicit approval first |
+| Propose changes to core safety rules | Allowed; proposal only |
+| Change or apply core safety rules | Owner approval required for the exact change |
+| Deploy any new production version | Owner approval required every time |
+| Automatically deploy after tests pass | Not allowed |
+
+These are governance controls, not merely prompt instructions. Enforce them in backend permissions, repository branch protection/review, deployment credentials and audit records. The model must not possess credentials that let it bypass the approval gates.
 
 ## 9. Open-source components to evaluate
 
