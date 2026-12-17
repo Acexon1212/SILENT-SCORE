@@ -29,6 +29,8 @@ jobs:
           node-version: 20
       - name: Build SILENT AI frontend
         working-directory: ai/next
+        env:
+          VITE_API_BASE_URL: https://silent-ai-api.onrender.com
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npm run build
