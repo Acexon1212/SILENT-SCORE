@@ -36,9 +36,7 @@ setup:
    - `SILENT_GITHUB_INSTALLATION_ID`
    - `SILENT_GITHUB_APP_PRIVATE_KEY`
 
-The private-key environment value may be pasted with real newlines or escaped
-`\\\n` newlines. The API endpoint remains fail-closed with HTTP 503 until all
-three values are valid.
+The private-key environment value can contain actual line breaks; if using an escaped value, use literal backslash-n separators. The API endpoint remains fail-closed with HTTP 503 until all three values are valid.
 
 ## Owner request
 
