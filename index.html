@@ -17,9 +17,56 @@
     .strip{border-block:1px solid var(--line);padding:20px 0;color:#9eacbb;font-size:11px;letter-spacing:.17em;text-transform:uppercase}.strip .wrap{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.section{padding:86px 0}.sectionhead{max-width:680px;margin-bottom:36px}.section h2{font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.045em;margin:12px 0}.sectionhead p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(155deg,#111a25,#0c121a);border:1px solid var(--line);border-radius:14px;padding:24px;min-height:205px}.card .num{color:var(--accent);font-size:11px;letter-spacing:.14em}.card h3{font-size:21px;margin:22px 0 8px}.card p{margin:0;color:var(--muted);font-size:14px}.status{display:inline-block;margin-top:18px;border:1px solid #344351;border-radius:99px;padding:4px 9px;color:#aebac7;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.feature{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}.manifesto{border-left:2px solid var(--accent);padding:4px 0 4px 22px;font-size:22px;line-height:1.45;letter-spacing:-.02em}.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.principle{padding:18px;border:1px solid var(--line);border-radius:10px;background:#0d141d}.principle strong{display:block;margin-bottom:5px}.principle span{font-size:13px;color:var(--muted)}.cta{padding:54px;border:1px solid #354536;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#243a2a,#101a19 58%,#0d1319)}.cta h2{max-width:650px}.cta p{color:#b2c0bd;max-width:620px}.footer{padding:35px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.footrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.disclaimer{max-width:760px;margin-top:18px;color:#718092;font-size:11px}
     @media(max-width:760px){.nav a:not(.navcta){display:none}.hero{padding:75px 0 65px;grid-template-columns:1fr;gap:35px}.visual{min-height:260px}.orb{width:170px;height:170px}.grid{grid-template-columns:1fr}.feature{grid-template-columns:1fr;gap:25px}.principles{grid-template-columns:1fr}.section{padding:65px 0}.cta{padding:28px}.strip .wrap{justify-content:flex-start}.wrap{width:min(var(--max),calc(100% - 30px))}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  
+    /* SILENT // motion identity */
+    body{isolation:isolate}
+    #silent-field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.72}
+    .top,.hero,.strip,.section,.footer{position:relative}
+    .hero{isolation:isolate}
+    .visual{isolation:isolate}
+    .orb{animation:orbital-drift 18s ease-in-out infinite,orbital-turn 42s linear infinite}
+    .orb:before{animation:orbit-a 24s linear infinite}
+    .orb:after{animation:orbit-b 31s linear infinite}
+    .visual:before,.visual:after{content:"";position:absolute;pointer-events:none}
+    .visual:before{inset:0;background:linear-gradient(transparent 49.7%,#b9f27c0c 50%,transparent 50.3%);background-size:100% 7px;opacity:.4;mix-blend-mode:screen}
+    .visual:after{width:180%;height:1px;left:-40%;top:0;background:linear-gradient(90deg,transparent,#b9f27c66,transparent);animation:scanline 8s linear infinite}
+    .rune{position:absolute;color:#b9f27c;opacity:.48;font-family:ui-monospace,monospace;pointer-events:none;text-shadow:0 0 18px #b9f27c66;animation:rune-float 9s ease-in-out infinite}
+    .rune.r1{top:16%;left:12%;font-size:21px;animation-delay:-2s}
+    .rune.r2{top:22%;right:12%;font-size:14px;animation-delay:-5s;color:#8bd8c2}
+    .rune.r3{bottom:22%;right:18%;font-size:24px;animation-delay:-3s}
+    .rune.r4{bottom:18%;left:17%;font-size:12px;animation-delay:-7s;color:#8bd8c2}
+    .artifact{position:absolute;width:9px;height:9px;border:1px solid #b9f27c99;transform:rotate(45deg);box-shadow:0 0 18px #b9f27c44;animation:artifact-drift 11s ease-in-out infinite}
+    .artifact.a1{top:18%;right:28%}.artifact.a2{bottom:26%;left:26%;animation-delay:-4s;width:6px;height:6px}
+    .hero h1{position:relative}
+    .hero h1:after{content:"";position:absolute;left:0;bottom:-10px;width:72px;height:2px;background:var(--accent);box-shadow:0 0 18px #b9f27c;animation:signal-pulse 3.5s ease-in-out infinite}
+    .eyebrow{position:relative}
+    .eyebrow:before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 1px 0;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:signal-pulse 2.4s infinite}
+    .card{position:relative;overflow:hidden;transition:transform .35s ease,border-color .35s ease,background .35s ease}
+    .card:before{content:"";position:absolute;top:0;left:-120%;width:70%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transition:left .7s ease}
+    .card:hover{transform:translateY(-5px);border-color:#b9f27c66;background:linear-gradient(155deg,#16232b,#0c121a)}
+    .card:hover:before{left:140%}
+    .mark{position:relative;overflow:hidden}
+    .mark:after{content:"";position:absolute;inset:-50%;background:linear-gradient(90deg,transparent,#b9f27c66,transparent);transform:translateX(-100%) rotate(25deg);animation:mark-glint 7s ease-in-out infinite}
+    .glitch{animation:micro-glitch 8s steps(1,end) infinite}
+    @keyframes orbital-turn{to{transform:rotate(360deg)}}
+    @keyframes orbital-drift{0%,100%{translate:0 0}50%{translate:0 -9px}}
+    @keyframes orbit-a{to{transform:rotate(395deg) scaleX(1.55)}}
+    @keyframes orbit-b{to{transform:rotate(325deg) scaleX(1.55)}}
+    @keyframes rune-float{0%,100%{translate:0 0;opacity:.24}50%{translate:8px -16px;opacity:.72}}
+    @keyframes artifact-drift{0%,100%{translate:0 0;rotate:0deg}50%{translate:10px -14px;rotate:90deg}}
+    @keyframes scanline{0%{top:-2%}100%{top:102%}}
+    @keyframes signal-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+    @keyframes mark-glint{0%,70%,100%{transform:translateX(-100%) rotate(25deg)}85%{transform:translateX(100%) rotate(25deg)}}
+    @keyframes micro-glitch{0%,94%,96%,100%{transform:translate(0)}95%{transform:translate(1px,-1px);text-shadow:-2px 0 #8bd8c2,2px 0 #b9f27c}}
+    @media(max-width:760px){#silent-field{opacity:.43}.rune{opacity:.32}.visual{min-height:250px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#silent-field{display:none}}
+
   </style>
 </head>
 <body>
+
+  <canvas id="silent-field" aria-hidden="true"></canvas>
+
   <header class="wrap top">
     <a class="brand" href="#" aria-label="SILENT Labs home"><span class="mark">S</span><span>SILENT LABS</span></a>
     <nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="#ventures">Ventures</a><a href="#principles">Principles</a><a class="navcta" href="#contact">Explore SILENT</a></nav>
@@ -32,7 +79,7 @@
         <p class="lead">We create useful software, intelligent tools and digital experiences. One focused product at a time, with curiosity that reaches across industries.</p>
         <div class="actions"><a class="btn primary" href="#ventures">Explore our work <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#about">Discover SILENT Labs</a></div>
       </div>
-      <div class="visual" aria-label="Abstract SILENT Labs brand artwork"><div class="orb"><div class="core">S</div></div><div class="visual-label">IDEAS INTO USEFUL TECHNOLOGY / 001</div></div>
+      <div class="visual" aria-label="Abstract SILENT Labs brand artwork"><div class="orb"><div class="core glitch">S</div></div><span class="rune r1" aria-hidden="true">ᚷ</span><span class="rune r2" aria-hidden="true">⌬</span><span class="rune r3" aria-hidden="true">⟁</span><span class="rune r4" aria-hidden="true">⟡</span><i class="artifact a1" aria-hidden="true"></i><i class="artifact a2" aria-hidden="true"></i><div class="visual-label">IDEAS INTO USEFUL TECHNOLOGY / 001</div></div>
     </section>
     <div class="strip"><div class="wrap"><span>Technology</span><span>Intelligence</span><span>Software</span><span>Experimentation</span><span>Global ambition</span></div></div>
     <section class="wrap section" id="about">
@@ -57,5 +104,42 @@
   </main>
   <footer class="wrap footer"><div class="footrow"><span class="brand"><span class="mark">S</span><span>SILENT LABS</span></span><span>Building What Comes Next.</span><span>© <span id="year">2026</span> SILENT Labs</span></div><p class="disclaimer">SILENT Labs is presented here as an independent technology venture and brand. This website does not claim that the venture is incorporated, regulated, or affiliated with any other company. Product descriptions distinguish existing work from future research directions.</p></footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById('silent-field');
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+    let w=0,h=0,particles=[],raf=0,last=0;
+    const mobile=()=>window.innerWidth<700;
+    const count=()=>Math.min(mobile()?24:52,Math.floor(window.innerWidth/(mobile()?18:25)));
+    const resize=()=>{
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
+      w=window.innerWidth;h=window.innerHeight;
+      canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);
+      canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+      particles=Array.from({length:count()},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1.5+.35,phase:Math.random()*6.28}));
+    };
+    const draw=(time)=>{
+      if(document.hidden){raf=0;return}
+      if(time-last<32){raf=requestAnimationFrame(draw);return}last=time;
+      ctx.clearRect(0,0,w,h);
+      for(let i=0;i<particles.length;i++){
+        const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.phase+=.008;
+        if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;if(p.y<-5)p.y=h+5;if(p.y>h+5)p.y=-5;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(185,242,124,'+(.2+Math.sin(p.phase)*.12)+')';ctx.fill();
+        for(let j=i+1;j<particles.length;j++){
+          const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy),limit=mobile()?75:115;
+          if(dist<limit){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(139,216,194,'+((1-dist/limit)*.10)+')';ctx.lineWidth=.6;ctx.stroke()}
+        }
+      }
+      raf=requestAnimationFrame(draw);
+    };
+    resize();raf=requestAnimationFrame(draw);
+    window.addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf)raf=requestAnimationFrame(draw)});
+  })();
+  </script>
 </body>
 </html>
