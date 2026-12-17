@@ -24,6 +24,11 @@ class ProviderNotConfigured(Exception):
 class ProviderUnavailable(Exception):
     """Raised when the upstream model cannot provide a valid response."""
 
+    def __init__(self, message: str, *, diagnostic_code: str = "upstream_error", upstream_status: int | None = None):
+        super().__init__(message)
+        self.diagnostic_code = diagnostic_code
+        self.upstream_status = upstream_status
+
 
 class OpenRouterProvider:
     """OpenAI-compatible OpenRouter adapter; credentials remain server-side."""
@@ -47,9 +52,6 @@ class OpenRouterProvider:
             ],
             "max_tokens": 1200,
             "stream": False,
-            # Exclude upstream endpoints that may store user inputs non-transiently
-            # and use them for training. This is not a substitute for reviewing
-            # the selected model provider's own terms.
             "provider": {"data_collection": "deny"},
         }
         headers = {
@@ -65,15 +67,34 @@ class OpenRouterProvider:
                 response.raise_for_status()
                 data = response.json()
         except httpx.TimeoutException as exc:
-            raise ProviderUnavailable("The model provider timed out") from exc
+            raise ProviderUnavailable("The model provider timed out", diagnostic_code="timeout") from exc
+        except httpx.HTTPStatusError as exc:
+            upstream_status = exc.response.status_code
+            if upstream_status in (401, 403):
+                code = "provider_auth_rejected"
+            elif upstream_status == 402:
+                code = "provider_quota_or_billing"
+            elif upstream_status == 404:
+                code = "model_route_not_found"
+            elif upstream_status == 429:
+                code = "provider_rate_limited"
+            elif upstream_status >= 500:
+                code = "provider_upstream_server_error"
+            else:
+                code = "provider_request_rejected"
+            raise ProviderUnavailable(
+                "The model provider rejected or could not process the request",
+                diagnostic_code=code,
+                upstream_status=upstream_status,
+            ) from exc
         except (httpx.HTTPError, ValueError) as exc:
-            raise ProviderUnavailable("The model provider request failed") from exc
+            raise ProviderUnavailable("The model provider request failed", diagnostic_code="network_or_response_error") from exc
 
         try:
             answer = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
-            raise ProviderUnavailable("The model provider returned an unsupported response") from exc
+            raise ProviderUnavailable("The model provider returned an unsupported response", diagnostic_code="invalid_provider_response") from exc
 
         if not isinstance(answer, str) or not answer.strip():
-            raise ProviderUnavailable("The model provider returned an empty response")
+            raise ProviderUnavailable("The model provider returned an empty response", diagnostic_code="empty_provider_response")
         return answer.strip()
