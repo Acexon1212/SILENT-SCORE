@@ -83,6 +83,8 @@ def append_event(
         raise ValueError("actor, event_type and subject are required")
     details_json = json.dumps(details or {}, sort_keys=True, separators=(",", ":"))
     with _connect(path) as connection:
+        # Serialize writers so concurrent events cannot fork the hash chain.
+        connection.execute("BEGIN IMMEDIATE")
         previous = connection.execute(
             "SELECT event_hash FROM governance_audit ORDER BY sequence DESC LIMIT 1"
         ).fetchone()
