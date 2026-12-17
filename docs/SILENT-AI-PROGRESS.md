@@ -29,7 +29,7 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Governance foundation deployed; 05.6 repository executor in review | Owner authentication, hash-chained Supabase audit storage, protected audit endpoints and readiness checks are implemented. Live `/ready` HTTP verification remains unconfirmed. The draft-only GitHub App executor is in PR #3 with 59 passing backend tests; activation and release-gate setup remain |
+| 05 | Governance foundation deployed; 05.6 repository executor in review | Owner authentication, hash-chained Supabase audit storage, protected audit endpoints and readiness checks are implemented. Live `/ready` HTTP verification remains unconfirmed. The draft-only GitHub App executor is in PR #3 with 67 passing backend tests; activation and release-gate setup remain |
 | 06 | Backend deployed and health-checked; live inference QA pending | Render deployment `7d89526` is live; Render logs confirm `/health` HTTP 200. Verify non-empty model credential and a real browser chat response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
