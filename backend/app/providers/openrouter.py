@@ -59,7 +59,7 @@ class OpenRouterProvider:
 
     def __init__(self) -> None:
         self.api_key = os.getenv("SILENT_MODEL_API_KEY", "").strip()
-        self.model = os.getenv("SILENT_MODEL_ID", "openrouter/free").strip()
+        self.model = os.getenv("SILENT_MODEL_ID", "openai/gpt-oss-20b:free").strip()
         self.timeout = httpx.Timeout(45.0, connect=10.0)
 
     async def complete(self, messages: list[ChatMessage]) -> str:
@@ -113,10 +113,24 @@ class OpenRouterProvider:
             raise ProviderUnavailable("The model provider request failed", diagnostic_code="network_or_response_error") from exc
 
         try:
-            answer = data["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as exc:
+            message = data["choices"][0]["message"]
+            answer = message.get("content")
+            if isinstance(answer, list):
+                answer = "".join(
+                    part.get("text", "")
+                    for part in answer
+                    if isinstance(part, dict) and isinstance(part.get("text"), str)
+                )
+            if not isinstance(answer, str) or not answer.strip():
+                refusal = message.get("refusal")
+                if isinstance(refusal, str) and refusal.strip():
+                    answer = refusal
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
             raise ProviderUnavailable("The model provider returned an unsupported response", diagnostic_code="invalid_provider_response") from exc
 
         if not isinstance(answer, str) or not answer.strip():
+            finish_reason = data.get("choices", [{}])[0].get("finish_reason")
+            logger = __import__("logging").getLogger(__name__)
+            logger.warning("empty_model_content model=%s finish_reason=%s", self.model, finish_reason)
             raise ProviderUnavailable("The model provider returned an empty response", diagnostic_code="empty_provider_response")
         return answer.strip()
