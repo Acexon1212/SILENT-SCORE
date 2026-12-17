@@ -33,7 +33,7 @@ jobs:
           VITE_API_BASE_URL: https://silent-ai-api.onrender.com
         run: |
           npm install --no-package-lock --no-audit --no-fund
-          npm run build
+          npm run build -- --base=/SILENT-SCORE/ai/next/dist/
       - name: Remove build-only dependencies
         run: rm -rf ai/next/node_modules ai/next/package-lock.json
       - name: Configure Pages
