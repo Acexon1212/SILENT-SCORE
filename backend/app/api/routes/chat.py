@@ -1,0 +1,34 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.providers.openrouter import (
+    OpenRouterProvider,
+    ProviderNotConfigured,
+    ProviderUnavailable,
+)
+from app.schemas.chat import ChatRequest, ChatResponse
+
+router = APIRouter(prefix="/api/v1", tags=["chat"])
+
+
+def get_provider() -> OpenRouterProvider:
+    return OpenRouterProvider()
+
+
+@router.post("/chat", response_model=ChatResponse)
+async def create_chat_completion(
+    request: ChatRequest,
+    provider: OpenRouterProvider = Depends(get_provider),
+) -> ChatResponse:
+    try:
+        answer = await provider.complete(request.messages)
+    except ProviderNotConfigured as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "model_not_configured", "message": "SILENT AI model access is not configured yet."},
+        ) from exc
+    except ProviderUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"code": "model_unavailable", "message": "The model provider is temporarily unavailable. Please try again."},
+        ) from exc
+    return ChatResponse(message=answer)
