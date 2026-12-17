@@ -16,3 +16,9 @@ def test_system_instructions_preserve_explanations_without_chain_of_thought() ->
 def test_system_instructions_cover_incomplete_math() -> None:
     assert "a quotient requires a dividend and a non-zero divisor" in SYSTEM_INSTRUCTIONS
     assert "Check arithmetic and units" in SYSTEM_INSTRUCTIONS
+
+
+
+def test_incomplete_quotient_must_not_trigger_guessed_interpretations() -> None:
+    assert "do not assume another number in the same sentence is the divisor" in SYSTEM_INSTRUCTIONS
+    assert "What number should N be divided by?" in SYSTEM_INSTRUCTIONS
