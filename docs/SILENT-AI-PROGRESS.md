@@ -151,6 +151,6 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - Narrow research/analysis/test/docs path allowlist, protected governance and API-boundary files, duplicate-path validation, 20-file limit and 150 KB aggregate patch limit are enforced.
 - Core safety policy, owner authentication, audit storage, governance runtime, executor, app entrypoint, API routes, repository request schema and dependency manifest are blocked from this write path. `.github/workflows`, frontend paths, environment files, private keys and database files are excluded.
 - Release gating uses Render's native **After CI Checks Pass** mode; no deploy-hook secret or custom deploy workflow is required. The service currently remains set to On Commit until the owner changes it.
-- PR #3 is open: https://github.com/Acexon1212/SILENT-SCORE/pull/3. Backend CI for code commit `f896e9be1a75bb1ceb57442acee2017225c03c50` passed: **70 tests passed**.
+- PR #3 is open: https://github.com/Acexon1212/SILENT-SCORE/pull/3. Backend CI for code commit `fad7b05c76685b10361f5d100744546363812fe4` passed: **67 tests passed**.
 - **Not yet activated:** the GitHub App must be created/installed and its three credentials added to Render. The owner must change Render Auto-Deploy from On Commit to After CI Checks Pass before merge.
 - The PR is not merged or deployed. The live service remains on the last previously deployed revision.
