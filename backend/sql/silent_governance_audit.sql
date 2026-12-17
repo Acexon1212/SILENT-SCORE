@@ -13,6 +13,11 @@ create table if not exists silent_private.governance_audit_config (
 );
 alter table silent_private.governance_audit_config enable row level security;
 revoke all on silent_private.governance_audit_config from public, anon, authenticated, service_role;
+drop policy if exists governance_audit_config_secret_read on silent_private.governance_audit_config;
+create policy governance_audit_config_secret_read on silent_private.governance_audit_config
+for select to anon using (
+  secret_hash = encode(extensions.digest(convert_to(coalesce(current_setting('request.headers', true)::jsonb ->> 'x-silent-audit-secret',''),'UTF8'),'sha256'),'hex')
+);
 insert into silent_private.governance_audit_config(singleton, secret_hash)
 values (true, '__SHA256_OF_SILENT_AUDIT_API_SECRET__')
 on conflict (singleton) do update set secret_hash = excluded.secret_hash, created_at = now();
@@ -32,6 +37,25 @@ create index if not exists governance_audit_events_occurred_at_idx
   on silent_private.governance_audit_events (occurred_at desc);
 alter table silent_private.governance_audit_events enable row level security;
 revoke all on silent_private.governance_audit_events from public, anon, authenticated, service_role;
+create or replace function silent_private.audit_secret_valid()
+returns boolean language sql stable security invoker set search_path = pg_catalog as $
+  select exists (
+    select 1 from silent_private.governance_audit_config c
+    where c.singleton = true and c.secret_hash = encode(
+      extensions.digest(convert_to(coalesce(current_setting('request.headers', true)::jsonb ->> 'x-silent-audit-secret',''),'UTF8'),'sha256'),'hex'
+    )
+  );
+$;
+drop policy if exists governance_audit_events_secret_read on silent_private.governance_audit_events;
+drop policy if exists governance_audit_events_secret_insert on silent_private.governance_audit_events;
+create policy governance_audit_events_secret_read on silent_private.governance_audit_events
+for select to anon using (silent_private.audit_secret_valid());
+create policy governance_audit_events_secret_insert on silent_private.governance_audit_events
+for insert to anon with check (silent_private.audit_secret_valid());
+grant usage on schema silent_private to anon;
+grant select on silent_private.governance_audit_config to anon;
+grant select, insert on silent_private.governance_audit_events to anon;
+grant execute on function silent_private.audit_secret_valid() to anon;
 
 create or replace function silent_private.reject_audit_mutation()
 returns trigger language plpgsql set search_path = pg_catalog as $$
@@ -44,12 +68,11 @@ create trigger governance_audit_immutable
 before update or delete on silent_private.governance_audit_events
 for each row execute function silent_private.reject_audit_mutation();
 
--- Public RPC wrappers are intentionally executable by anon only because the
--- application uses a publishable/anon key plus a separate 384-bit secret header.
--- Each function checks the secret hash before touching private tables.
+-- Public RPC wrappers use SECURITY INVOKER. RLS and a private-schema helper
+-- validate the separate 384-bit secret header before allowing table access.
 create or replace function public.silent_append_governance_event(
   p_actor text, p_event_type text, p_subject text, p_details jsonb default '{}'::jsonb
-) returns jsonb language plpgsql security definer set search_path = pg_catalog as $$
+) returns jsonb language plpgsql security invoker set search_path = pg_catalog as $$
 declare
   v_header_secret text;
   v_secret_hash text;
@@ -119,6 +142,8 @@ begin
 end;
 $$;
 
+revoke all on function silent_private.audit_secret_valid() from public, authenticated, service_role;
+grant execute on function silent_private.audit_secret_valid() to anon;
 revoke all on function public.silent_append_governance_event(text,text,text,jsonb) from public, authenticated, service_role;
 revoke all on function public.silent_read_governance_events(integer) from public, authenticated, service_role;
 revoke all on function public.silent_verify_governance_chain() from public, authenticated, service_role;
