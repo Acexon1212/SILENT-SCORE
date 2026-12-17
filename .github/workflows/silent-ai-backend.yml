@@ -6,6 +6,7 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/silent-ai-backend.yml"
+      - ".github/workflows/render-deploy.yml"
   pull_request:
     paths:
       - "backend/**"

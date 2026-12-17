@@ -77,6 +77,13 @@ path, the owner must:
 3. Add its URL as the GitHub Actions repository secret
    \`RENDER_DEPLOY_HOOK_URL\`.
 
-A follow-on deployment workflow will be enabled only after that external
-configuration is done. A missing deploy hook must never be replaced by an
-unchecked commit-triggered deployment.
+The repository now contains a deployment workflow that runs only after the
+main-branch backend checks complete successfully. It requires the
+`RENDER_DEPLOY_HOOK_URL` GitHub Actions secret and fails closed when it is
+missing. It does not check out or execute pull-request code.
+
+The workflow is not yet safe to activate while Render Auto-Deploy remains set
+to every commit. The owner must turn off Render Auto-Deploy before merging this
+PR, then add the Deploy Hook URL as the repository secret. Until both actions
+are completed, the repository's current Render auto-deploy setting remains a
+release-gate bypass.
