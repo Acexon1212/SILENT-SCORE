@@ -6,6 +6,7 @@ hash chain is tamper-evident, not a substitute for access controls or backups.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
@@ -157,7 +158,7 @@ def verify_chain(*, path: str | None = None) -> bool:
             row["previous_hash"],
         )
         expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-        if not hashlib.compare_digest(expected, row["event_hash"]):
+        if not hmac.compare_digest(expected, row["event_hash"]):
             return False
         previous_hash = row["event_hash"]
     return True
