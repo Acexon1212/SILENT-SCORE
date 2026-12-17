@@ -44,6 +44,34 @@
 
 The frontend must never receive the model provider API key.
 
+## Approved autonomy policy (2026-12-17)
+
+The owner has approved the following operating policy. This is a documented governance decision; enforcement is not yet implemented or verified.
+
+| Capability | Approved authority |
+|---|---|
+| Independent research and analysis | Allowed within law, privacy, security, provider terms and platform boundaries |
+| Self-critique, challenge and improvement proposals | Allowed |
+| Isolated experiments and evaluations | Allowed within approved resource/data limits |
+| Prepare production code patches | Allowed |
+| Modify production code | Ask first; explicit owner approval required before changes are applied |
+| Propose core safety-rule changes | Allowed as proposals only |
+| Apply core safety-rule changes | Owner approval of the exact change required |
+| Deploy a new production version | Approval required for every deployment |
+| Automatic production deployment | Not allowed |
+
+Approval must be explicit and tied to the exact code/policy version or deployment artifact. Passing tests, silence or previous approvals do not grant permission. Research autonomy does not grant access to private accounts, credentials, paid resources or unrestricted external actions.
+
+### Governance implementation still required
+
+- Enforce production write and deployment permissions outside model prompts.
+- Keep autonomous research/experiment credentials separate from production credentials.
+- Add human-reviewed change proposals and version-specific deployment approvals.
+- Add audit records for proposals, approvers, commits, test results and deployments.
+- Test rejection paths, approval bypass attempts and rollback to the last approved version.
+
+These controls are not yet implemented merely because the policy is documented.
+
 ## Next required action
 
 Configure `SILENT_MODEL_API_KEY` and (optionally) `SILENT_MODEL_ID` in the Render service's Environment settings. Never commit a real key or put it in a `VITE_*` frontend variable. Then test one real chat request from the browser and inspect provider response, latency, limits and data handling.
