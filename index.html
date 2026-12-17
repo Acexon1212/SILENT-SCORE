@@ -61,11 +61,39 @@
     @media(max-width:760px){#silent-field{opacity:.43}.rune{opacity:.32}.visual{min-height:250px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#silent-field{display:none}}
 
+/* KINETIC ARTIFACT PASS */
+:root{--electric:#d5ff8e;--cyan:#72e6d0}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#8bd8c20c 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#8bd8c20c 50%,transparent 50.2%);background-size:70px 70px;mask-image:radial-gradient(ellipse at 50% 35%,#000,transparent 80%);animation:grid-drift 18s linear infinite}
+.relic-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.relic{position:absolute;font:18px ui-monospace,monospace;color:var(--electric);opacity:0;text-shadow:0 0 16px #b9f27c;animation:relic-rise var(--dur,18s) linear infinite;animation-delay:var(--delay,0s)}
+.relic:nth-child(1){left:7%;top:80%;--dur:19s;--delay:-12s}.relic:nth-child(2){left:82%;top:85%;--dur:23s;--delay:-4s;color:var(--cyan);font-size:24px}.relic:nth-child(3){left:65%;top:60%;--dur:27s;--delay:-20s}.relic:nth-child(4){left:25%;top:48%;--dur:21s;--delay:-7s;color:var(--cyan)}.relic:nth-child(5){left:91%;top:25%;--dur:25s;--delay:-15s;font-size:22px}.relic:nth-child(6){left:45%;top:92%;--dur:29s;--delay:-24s;color:var(--cyan)}
+body>*:not(.relic-field):not(#silent-field){position:relative;z-index:1}
+.hero{min-height:calc(100svh - 76px);padding-top:clamp(55px,9vh,108px)}
+.hero h1 span{display:inline-block;position:relative;animation:title-glow 4s ease-in-out infinite}
+.hero h1 span:after{content:attr(data-text);position:absolute;inset:0;color:var(--cyan);opacity:0;clip-path:inset(45% 0 40% 0);animation:glitch-flash 5s steps(1,end) infinite}
+.visual{background:radial-gradient(circle at 50% 48%,#284333 0,transparent 42%),linear-gradient(145deg,#14212a,#080d14 70%);box-shadow:inset 0 0 80px #72e6d01a}
+.visual:before{background:linear-gradient(transparent 49.5%,#b9f27c22 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,#8bd8c218 50%,transparent 50.5%);background-size:100% 5px,42px 100%;opacity:.65}
+.visual:after{height:2px;filter:blur(.3px);box-shadow:0 0 18px #b9f27c}
+.orb{width:clamp(170px,22vw,250px);height:clamp(170px,22vw,250px);border-color:#d5ff8ecc;box-shadow:0 0 100px #b9f27c35,inset 0 0 65px #b9f27c22;animation:orbital-drift 6s ease-in-out infinite,orbital-turn 34s linear infinite}
+.orb:before{animation:orbit-a 10s linear infinite;border-color:#72e6d099}.orb:after{animation:orbit-b 14s linear infinite;border-color:#72e6d099}
+.core{font-size:48px!important;text-shadow:0 0 25px #b9f27c}
+.visual .satellite{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--electric);box-shadow:0 0 20px 5px #b9f27c88;left:50%;top:50%;animation:satellite 7s linear infinite;transform-origin:-118px 0}
+.visual .satellite.s2{width:5px;height:5px;background:var(--cyan);animation-duration:11s;transform-origin:-145px 0}
+.card{overflow:hidden;transition:transform .35s ease,border-color .35s ease}.card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#b9f27c16 50%,transparent 75%);transform:translateX(-130%);transition:transform .8s ease}.card:hover{transform:translateY(-7px);border-color:#b9f27c99}.card:hover:after{transform:translateX(130%)}
+.reveal{opacity:0;transform:translateY(30px) scale(.985);filter:blur(4px);transition:opacity .8s ease,transform .8s ease,filter .8s ease}.reveal.in-view{opacity:1;transform:none;filter:none}
+@keyframes grid-drift{to{background-position:70px 70px,0 70px}}
+@keyframes relic-rise{0%{opacity:0;transform:translateY(20vh) rotate(0)}12%{opacity:.65}80%{opacity:.25}100%{opacity:0;transform:translate(25px,-115vh) rotate(180deg)}}
+@keyframes title-glow{0%,100%{filter:drop-shadow(0 0 0 #b9f27c00)}50%{filter:drop-shadow(0 0 18px #b9f27c88)}}
+@keyframes glitch-flash{0%,91%,94%,100%{opacity:0;transform:translate(0)}92%{opacity:.8;transform:translate(4px,-2px)}}
+@keyframes satellite{to{transform:rotate(360deg)}}
+@media(max-width:760px){.hero{min-height:0;padding-top:68px}.visual{min-height:290px}.orb{width:180px;height:180px}.visual .satellite{transform-origin:-88px 0}.visual .satellite.s2{transform-origin:-108px 0}}
+@media(prefers-reduced-motion:reduce){.relic-field{display:none}.reveal{opacity:1;transform:none;filter:none}}
+
   </style>
 </head>
 <body>
 
-  <canvas id="silent-field" aria-hidden="true"></canvas>
+  <canvas id="silent-field" aria-hidden="true"></canvas><div class="relic-field" aria-hidden="true"><span class="relic">ᚷ</span><span class="relic">⌬</span><span class="relic">⟁</span><span class="relic">⟡</span><span class="relic">⌘</span><span class="relic">∴</span></div>
 
   <header class="wrap top">
     <a class="brand" href="#" aria-label="SILENT Labs home"><span class="mark">S</span><span>SILENT LABS</span></a>
@@ -75,11 +103,11 @@
     <section class="wrap hero">
       <div>
         <div class="eyebrow">Independent technology studio</div>
-        <h1>Building What <span>Comes Next.</span></h1>
+        <h1>Building What <span data-text="Comes Next.">Comes Next.</span></h1>
         <p class="lead">We create useful software, intelligent tools and digital experiences. One focused product at a time, with curiosity that reaches across industries.</p>
         <div class="actions"><a class="btn primary" href="#ventures">Explore our work <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#about">Discover SILENT Labs</a></div>
       </div>
-      <div class="visual" aria-label="Abstract SILENT Labs brand artwork"><div class="orb"><div class="core glitch">S</div></div><span class="rune r1" aria-hidden="true">ᚷ</span><span class="rune r2" aria-hidden="true">⌬</span><span class="rune r3" aria-hidden="true">⟁</span><span class="rune r4" aria-hidden="true">⟡</span><i class="artifact a1" aria-hidden="true"></i><i class="artifact a2" aria-hidden="true"></i><div class="visual-label">IDEAS INTO USEFUL TECHNOLOGY / 001</div></div>
+      <div class="visual" aria-label="Abstract SILENT Labs brand artwork"><div class="orb"><div class="core glitch">S</div></div><i class="satellite"></i><i class="satellite s2"></i><span class="rune r1" aria-hidden="true">ᚷ</span><span class="rune r2" aria-hidden="true">⌬</span><span class="rune r3" aria-hidden="true">⟁</span><span class="rune r4" aria-hidden="true">⟡</span><i class="artifact a1" aria-hidden="true"></i><i class="artifact a2" aria-hidden="true"></i><div class="visual-label">IDEAS INTO USEFUL TECHNOLOGY / 001</div></div>
     </section>
     <div class="strip"><div class="wrap"><span>Technology</span><span>Intelligence</span><span>Software</span><span>Experimentation</span><span>Global ambition</span></div></div>
     <section class="wrap section" id="about">
@@ -141,5 +169,6 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf)raf=requestAnimationFrame(draw)});
   })();
   </script>
+<script>(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const els=document.querySelectorAll('.sectionhead,.feature,.card,.cta,.visual,.strip');els.forEach(e=>e.classList.add('reveal'));if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{threshold:.12});els.forEach(e=>io.observe(e))}else els.forEach(e=>e.classList.add('in-view'));const v=document.querySelector('.visual');if(v&&matchMedia('(pointer:fine)').matches){v.addEventListener('pointermove',e=>{const r=v.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,o=v.querySelector('.orb');if(o)o.style.translate=(x*14)+'px '+(y*14)+'px'},{passive:true});v.addEventListener('pointerleave',()=>{const o=v.querySelector('.orb');if(o)o.style.translate='0 0'})}})();</script>
 </body>
 </html>
