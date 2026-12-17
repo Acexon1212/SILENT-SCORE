@@ -1,0 +1,18 @@
+from app.providers.openrouter import SYSTEM_INSTRUCTIONS
+
+
+def test_system_instructions_require_precise_clarification() -> None:
+    assert "ask one direct clarification question" in SYSTEM_INSTRUCTIONS
+    assert "Do not silently invent missing values" in SYSTEM_INSTRUCTIONS
+    assert "Do not overwhelm the user with a list of speculative interpretations" in SYSTEM_INSTRUCTIONS
+
+
+def test_system_instructions_preserve_explanations_without_chain_of_thought() -> None:
+    assert "provide a concise rationale" in SYSTEM_INSTRUCTIONS
+    assert "Do not reveal hidden chain-of-thought" in SYSTEM_INSTRUCTIONS
+    assert "A clear explanation of the answer is still required" in SYSTEM_INSTRUCTIONS
+
+
+def test_system_instructions_cover_incomplete_math() -> None:
+    assert "a quotient requires a dividend and a non-zero divisor" in SYSTEM_INSTRUCTIONS
+    assert "Check arithmetic and units" in SYSTEM_INSTRUCTIONS
