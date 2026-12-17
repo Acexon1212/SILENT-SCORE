@@ -42,7 +42,7 @@
 - Production modifications and deployments are autonomous under owner-authorized policy; core safety-policy changes require exact owner approval.
 - Unknown actions and incomplete/mismatched approvals fail closed.
 - Added unit tests for autonomous permissions, approval requirements, exact-artifact matching and incomplete approvals.
-- **Security limitation:** this is a policy decision core, not yet a complete approval system. It does not authenticate the owner, persist approval records, create an audit trail, or connect to production repository/deployment credentials. A supplied approval object is not proof of owner identity until a trusted approval service verifies it. No public approval endpoint has been exposed.
+- **Security limitation:** the policy decision core is not a complete approval system. Owner bearer authentication and a hash-chained audit store exist, but owner-token provisioning, durable signed approval records, and trusted approval-service integration remain. A supplied approval object is not proof of owner identity until a trusted verifier confirms it. No public approval-write endpoint has been exposed.
 
 ## Live endpoints
 
@@ -77,10 +77,10 @@ Production code changes and deployments are owner-authorized for autonomous oper
 
 ## Governance implementation still required
 
-- Enforce scoped production write and deployment permissions outside model prompts.
+- Connect the audited runtime wrapper to every real production write/deploy executor; the wrapper is implemented, but no autonomous repository/deployment executor is currently exposed by the backend.
 - Keep autonomous research/experiment credentials separate from production credentials.
 - Add autonomous release orchestration with required quality/security gates and version-specific audit records.
-- Add audit records for actor/service identity, commits, test results, policy approvals and deployments.
+- Add durable approval records and deployment-specific audit events from the eventual release executor.
 - Test rejection paths, approval bypass attempts and rollback to the last approved version.
 
 These controls are not yet implemented merely because the policy is documented.
@@ -96,8 +96,20 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 
 ## Checkpoint 05.3 implementation — audit trail
 
-- Added SQLite-backed governance event storage with canonical JSON serialization and SHA-256 hash chaining.
+- Added SQLite-backed governance event storage with canonical JSON serialization and SHA-256 hash chaining. Concurrent writes are serialized with an immediate transaction to prevent hash-chain forks.
 - Added full-chain verification and tests for persistence, ordering and tamper detection.
 - Added owner-authenticated `GET /api/v1/admin/governance/audit` endpoint; no public write endpoint exists.
 - Added `SILENT_AUDIT_DB_PATH` configuration. Production must point it to persistent storage; Render's default ephemeral filesystem is not sufficient.
-- **Not yet complete:** durable approval records, owner token provisioning, off-host backup, production persistent disk/database setup, and end-to-end route verification.
+- Added an audited runtime wrapper: governed operations are policy-checked and audited before execution; audit unavailability blocks execution; denied actions never execute; operation failures are recorded. Core safety-policy changes require a trusted exact-artifact approval verifier.
+- Added tests for autonomous execution, denied safety-policy changes, trusted approval, audit-store failure and operation failure.
+- **Not yet complete:** integration into actual repository/deployment executors, durable approval records, owner token provisioning, off-host backup, production persistent disk/database setup, and end-to-end route verification.
+
+
+## Checkpoint 05.4 — runtime enforcement foundation
+
+- Implemented `authorize_and_run()` as the required internal wrapper for governed operations.
+- The wrapper records authorization before running an operation and refuses to execute if the audit store is unavailable.
+- Autonomous production modifications and deployments follow the owner-authorized policy.
+- Core safety-policy changes are denied unless a trusted verifier confirms an exact approval for the exact artifact.
+- Added failure-path and execution tests.
+- **Exit condition still pending:** route every real production write/deployment executor through this wrapper, provision durable audit storage and owner authentication, and pass end-to-end abuse/bypass tests.
