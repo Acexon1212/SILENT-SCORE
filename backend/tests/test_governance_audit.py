@@ -54,3 +54,23 @@ def test_audit_rejects_empty_identity_fields(tmp_path) -> None:
         pass
     else:
         raise AssertionError("empty actor should be rejected")
+
+
+def test_concurrent_writers_preserve_a_single_valid_chain(tmp_path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    database = str(tmp_path / "concurrent-audit.sqlite3")
+
+    def write_event(index: int) -> None:
+        append_event(
+            actor="silent-ai",
+            event_type="test.concurrent",
+            subject=f"event:{index}",
+            path=database,
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        list(executor.map(write_event, range(24)))
+
+    assert verify_chain(path=database)
+    assert len(read_events(limit=100, path=database)) == 24
