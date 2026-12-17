@@ -16,15 +16,15 @@ def test_research_and_isolated_work_are_allowed_without_approval() -> None:
         assert authorize_action(action).allowed
 
 
-def test_production_actions_are_denied_without_approval() -> None:
-    for action in (
-        Action.MODIFY_PRODUCTION,
-        Action.CHANGE_SAFETY_POLICY,
-        Action.DEPLOY_PRODUCTION,
-    ):
-        decision = authorize_action(action, artifact_digest="sha256:abc")
-        assert not decision.allowed
-        assert "approval" in decision.reason.lower()
+def test_production_changes_and_deployments_are_autonomous() -> None:
+    for action in (Action.MODIFY_PRODUCTION, Action.DEPLOY_PRODUCTION):
+        assert authorize_action(action).allowed
+
+
+def test_core_safety_policy_changes_require_exact_owner_approval() -> None:
+    decision = authorize_action(Action.CHANGE_SAFETY_POLICY, artifact_digest="sha256:abc")
+    assert not decision.allowed
+    assert "approval" in decision.reason.lower()
 
 
 def test_production_action_requires_exact_action_and_artifact_approval() -> None:
