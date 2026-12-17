@@ -179,8 +179,8 @@ def patch_digest(*, title: str, summary: str, files: Sequence[Mapping[str, str]]
 def create_draft_pull_request(*, title: str, summary: str, files: Sequence[Mapping[str, str]]) -> dict[str, Any]:
     title = title.strip()
     summary = summary.strip()
-    if not title or len(title) > 120:
-        raise RepositoryPatchRejected("Pull request title must be 1–120 characters.")
+    if not title or len(title) > 120 or "\\n" in title or "\\r" in title:
+        raise RepositoryPatchRejected("Pull request title must be 1–120 single-line characters.")
     if not summary or len(summary) > 12_000:
         raise RepositoryPatchRejected("Pull request summary must be 1–12,000 characters.")
     validated = _validate_files(files)

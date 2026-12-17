@@ -170,3 +170,12 @@ def test_installation_token_is_scoped_to_one_repository(monkeypatch) -> None:
         "pull_requests": "write",
     }
     assert "67890/access_tokens" in captured["url"]
+
+
+def test_pull_request_title_must_be_single_line(monkeypatch) -> None:
+    with pytest.raises(executor.RepositoryPatchRejected, match="single-line"):
+        executor.create_draft_pull_request(
+            title="Unsafe title\\nsecond line",
+            summary="The title must stay on one line.",
+            files=[{"path": "backend/app/example.py", "content": "VALUE = 1\\n"}],
+        )
