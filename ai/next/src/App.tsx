@@ -22,7 +22,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [isSending, setIsSending] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\\/+$/, "") ?? "";
+  const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
