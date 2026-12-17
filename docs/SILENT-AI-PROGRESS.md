@@ -29,7 +29,7 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Governance foundation implemented and deployed; full checkpoint remains open | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Durable policy-approval records, owner-auth secret provisioning, persistent production storage verification, protected production write/deploy integration and abuse controls remain |
+| 05 | Governance foundation deployed; 05.6 repository executor in review | Owner authentication, hash-chained Supabase audit storage, protected audit endpoints and readiness checks are implemented. Live `/ready` HTTP verification remains unconfirmed. The draft-only GitHub App executor is in PR #3 with 67 passing backend tests; activation and release-gate setup remain |
 | 06 | Backend deployed and health-checked; live inference QA pending | Render deployment `7d89526` is live; Render logs confirm `/health` HTTP 200. Verify non-empty model credential and a real browser chat response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
@@ -77,7 +77,7 @@ Production code changes and deployments are owner-authorized for autonomous oper
 
 ## Governance implementation still required
 
-- Connect the audited runtime wrapper to every real production write/deploy executor; the wrapper is implemented, but no autonomous repository/deployment executor is currently exposed by the backend.
+- Merge and deploy the 05.6 draft-only repository executor only after the owner installs the scoped GitHub App and closes the Render auto-deploy release-gate bypass. The wrapper is now connected to the repository PR operation in the PR branch, not yet in the live backend.
 - Keep autonomous research/experiment credentials separate from production credentials.
 - Add autonomous release orchestration with required quality/security gates and version-specific audit records.
 - Add durable approval records and deployment-specific audit events from the eventual release executor.
@@ -123,7 +123,7 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - Added endpoint tests proving the governance audit route fails closed when owner authentication is unconfigured, rejects missing/invalid tokens, and accepts the configured owner token.
 - Latest backend CI on commit `7d89526d9a9434c11b7263370a7655a60c8855d` passed: **31 tests passed**.
 - Render deployment for commit `7d89526d9a9434c11b7263370a7655a60c8855d` is live; service logs confirm `GET /health` returned HTTP 200 after release.
-- **Production governance is not yet fully operational:** Render currently has no `SILENT_OWNER_TOKEN` or `SILENT_AUDIT_DB_PATH` environment variable, no persistent disk is attached, and the runtime wrapper is not yet connected to a repository/deployment executor. The audit database therefore remains on ephemeral local storage until durable storage is configured.
+- **Checkpoint 05.4 snapshot, superseded by 05.5:** Render now has owner authentication configured and uses the Supabase audit backend with a backend-only audit secret; the audit store is no longer relying on Render's ephemeral local filesystem. Live `/ready` HTTP verification remains outstanding. The repository executor integration is implemented in PR #3 but is not yet deployed.
 - Render auto-deploy is currently set to deploy on every commit (`autoDeployTrigger=commit`), not after CI checks pass. Configure Render's deployment policy to wait for successful CI checks before future production releases.
 - The `SILENT_MODEL_API_KEY` environment-variable name exists, but its value is not visible through the management connection; live model inference has not been verified in this checkpoint.
 
@@ -141,3 +141,16 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - **Security note:** Supabase still reports one unrelated existing warning: Auth leaked-password protection is disabled. It does not affect the governance audit tables, but should be enabled before public user authentication is introduced.
 
 - Render environment now includes Supabase URL, anon/public key, backend-only audit secret, owner token and `SILENT_AUDIT_BACKEND=supabase`; existing model key was preserved during the merge update.
+
+
+## Checkpoint 05.6 — governed repository execution (PR #3)
+
+- Added a GitHub App executor scoped to `Acexon1212/SILENT-SCORE`, requesting only Contents write and Pull Requests write permissions for that one repository.
+- Added owner-authenticated `POST /api/v1/admin/repository/pull-requests`. The request is authorized and recorded by the governance runtime before GitHub operations begin.
+- The executor creates a uniquely named feature branch, commit and **draft** pull request. It does not update `main`, merge, deploy, delete files or execute arbitrary shell commands.
+- Narrow research/analysis/test/docs path allowlist, protected governance and API-boundary files, duplicate-path validation, 20-file limit and 150 KB aggregate patch limit are enforced.
+- Core safety policy, owner authentication, audit storage, governance runtime, executor, app entrypoint, API routes, repository request schema and dependency manifest are blocked from this write path. `.github/workflows`, frontend paths, environment files, private keys and database files are excluded.
+- Release gating uses Render's native **After CI Checks Pass** mode; no deploy-hook secret or custom deploy workflow is required. The service currently remains set to On Commit until the owner changes it.
+- PR #3 is open: https://github.com/Acexon1212/SILENT-SCORE/pull/3. Backend CI for code commit `fad7b05c76685b10361f5d100744546363812fe4` passed: **67 tests passed**.
+- **Not yet activated:** the GitHub App must be created/installed and its three credentials added to Render. The owner must change Render Auto-Deploy from On Commit to After CI Checks Pass before merge.
+- The PR is not merged or deployed. The live service remains on the last previously deployed revision.

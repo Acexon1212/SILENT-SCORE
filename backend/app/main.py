@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import allowed_origins
 from app.api.routes.chat import router as chat_router
 from app.api.routes.governance import router as governance_router
+from app.api.routes.repository import router as repository_router
 from app.governance.audit import verify_chain
 
 app = FastAPI(
@@ -59,3 +60,4 @@ async def readiness() -> dict[str, str | bool]:
 
 app.include_router(chat_router)
 app.include_router(governance_router)
+app.include_router(repository_router)
