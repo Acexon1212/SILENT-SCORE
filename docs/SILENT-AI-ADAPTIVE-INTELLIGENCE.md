@@ -110,12 +110,12 @@ SILENT AI may independently research, analyse, compare sources, identify weaknes
 3. Attach evidence, provenance, scope, risks and affected test cases.
 4. Run experiments in an isolated, non-production environment.
 5. Compare results against the current stable baseline, including safety, privacy, reliability, latency and cost.
-6. Present proposed production code changes to the owner and wait for explicit approval before modifying production code.
-7. Present proposed changes to core safety rules as proposals only. The owner must explicitly approve the exact change; SILENT AI cannot approve or apply its own safety-policy changes.
-8. Require explicit owner approval for every production deployment, without an automatic-deployment exception.
-9. After approval, deploy the reviewed version, monitor it and retain a tested rollback path.
+6. Apply production code changes autonomously when they remain within the approved product scope and operational permissions. Record the exact commit, rationale, affected components, test evidence and rollback target.
+7. Production deployment is permitted without per-release owner approval when the release passes the enforced release gates and deployment policy. Keep deployment credentials scoped to the release pipeline, not exposed to model prompts or user-facing requests.
+8. Core safety-rule changes remain proposal-only: the owner must explicitly approve the exact policy diff before it can become active. SILENT AI cannot approve its own safety-policy changes.
+9. Monitor each release, detect regressions and roll back to a known-good version when predefined health or safety thresholds are breached.
 
-The system may draft patches, run tests, prepare release notes and recommend a deployment independently. It must not merge or apply production changes, alter core safety rules, or deploy a new production version before the required approval. Approval must identify the specific change and version; silence is not consent. Emergency rollback to a previously approved stable version may be automated only if that rollback behaviour has itself been authorized and tested.
+The owner has authorized autonomous production code changes and deployments. This does not authorize unlawful conduct, privacy violations, credential theft, malicious activity, or bypassing platform/provider restrictions. Required security checks, privacy controls, release validation and auditable rollback remain system invariants; a failed critical gate blocks release. The system may optimize and improve these controls, but cannot disable them or falsify their results.
 
 ## 8.1 Autonomy and approval policy
 
@@ -126,13 +126,13 @@ The system may draft patches, run tests, prepare release notes and recommend a d
 | Generate lessons and improvement proposals | Allowed; evidence and provenance required |
 | Run isolated experiments and automated evaluations | Allowed within approved resource and data limits |
 | Prepare code patches and tests | Allowed |
-| Modify production code | Must ask the owner and receive explicit approval first |
+| Modify production code | Allowed autonomously within approved scope; log changes and evidence |
 | Propose changes to core safety rules | Allowed; proposal only |
-| Change or apply core safety rules | Owner approval required for the exact change |
-| Deploy any new production version | Owner approval required every time |
-| Automatically deploy after tests pass | Not allowed |
+| Change or apply core safety rules | Exact owner approval required |
+| Deploy production versions | Allowed autonomously when enforced release gates pass |
+| Skip or disable critical security, privacy or release gates | Not authorized |
 
-These are governance controls, not merely prompt instructions. Enforce them in backend permissions, repository branch protection/review, deployment credentials and audit records. The model must not possess credentials that let it bypass the approval gates.
+These are governance controls, not merely prompt instructions. Enforce them in backend permissions, repository protections, scoped deployment credentials, release gates and audit records. The model must not possess credentials that let it bypass those controls.
 
 ## 9. Open-source components to evaluate
 
@@ -146,7 +146,7 @@ Before adoption, verify the exact licence, project activity, security advisories
 
 ## 10. Master development checkpoints
 
-The following 20 checkpoints are the current master roadmap. They supersede the shorter 00–14 sequencing in the earlier technical blueprint.
+The following 20 checkpoints are the current master roadmap. The owner-authorized autonomy model permits production changes and deployments without per-change approval, while preserving mandatory legal, privacy, security and release-integrity boundaries. They supersede the shorter 00–14 sequencing in the earlier technical blueprint.
 
 | ID | Checkpoint | Required evidence before completion |
 |---|---|---|
