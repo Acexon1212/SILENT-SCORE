@@ -22,3 +22,12 @@ def test_system_instructions_cover_incomplete_math() -> None:
 def test_incomplete_quotient_must_not_trigger_guessed_interpretations() -> None:
     assert "do not assume another number in the same sentence is the divisor" in SYSTEM_INSTRUCTIONS
     assert "What number should N be divided by?" in SYSTEM_INSTRUCTIONS
+
+
+
+def test_provider_uses_a_pinned_free_chat_model_by_default(monkeypatch) -> None:
+    from app.providers.openrouter import OpenRouterProvider
+
+    monkeypatch.delenv("SILENT_MODEL_ID", raising=False)
+    provider = OpenRouterProvider()
+    assert provider.model == "openai/gpt-oss-20b:free"
