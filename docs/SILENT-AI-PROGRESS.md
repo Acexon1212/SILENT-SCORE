@@ -123,7 +123,7 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - Added endpoint tests proving the governance audit route fails closed when owner authentication is unconfigured, rejects missing/invalid tokens, and accepts the configured owner token.
 - Latest backend CI on commit `7d89526d9a9434c11b7263370a7655a60c8855d` passed: **31 tests passed**.
 - Render deployment for commit `7d89526d9a9434c11b7263370a7655a60c8855d` is live; service logs confirm `GET /health` returned HTTP 200 after release.
-- **Production governance is not yet fully operational:** Render currently has no `SILENT_OWNER_TOKEN` or `SILENT_AUDIT_DB_PATH` environment variable, no persistent disk is attached, and the runtime wrapper is not yet connected to a repository/deployment executor. The audit database therefore remains on ephemeral local storage until durable storage is configured.
+- **Checkpoint 05.4 snapshot, superseded by 05.5:** Render now has owner authentication configured and uses the Supabase audit backend with a backend-only audit secret; the audit store is no longer relying on Render's ephemeral local filesystem. Live `/ready` HTTP verification remains outstanding. The repository executor integration is implemented in PR #3 but is not yet deployed.
 - Render auto-deploy is currently set to deploy on every commit (`autoDeployTrigger=commit`), not after CI checks pass. Configure Render's deployment policy to wait for successful CI checks before future production releases.
 - The `SILENT_MODEL_API_KEY` environment-variable name exists, but its value is not visible through the management connection; live model inference has not been verified in this checkpoint.
 
