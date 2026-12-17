@@ -79,7 +79,7 @@ def _installation_token() -> str:
                 "X-GitHub-Api-Version": "2022-11-28",
             },
             json={
-                "repository_names": ["SILENT-SCORE"],
+                "repositories": ["SILENT-SCORE"],
                 "permissions": {"contents": "write", "pull_requests": "write"},
             },
             timeout=15.0,
