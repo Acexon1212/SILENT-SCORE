@@ -29,7 +29,7 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Partial; governance policy core and owner-auth foundation in progress | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Owner authentication, durable policy-approval records, audit trail, protected production write/deploy integration and abuse controls remain |
+| 05 | Partial; governance policy core, owner authentication primitive and hash-chained audit store implemented; persistent production storage and release enforcement remain | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Durable policy-approval records, owner-auth secret provisioning, persistent production storage verification, protected production write/deploy integration and abuse controls remain |
 | 06 | Deployed; end-to-end QA pending | Free Render service deployed; verify browser CORS, model-ready state and actual response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
@@ -92,3 +92,12 @@ Configure `SILENT_MODEL_API_KEY` and (optionally) `SILENT_MODEL_ID` in the Rende
 ## Release rule
 
 A successful frontend build or mocked backend test is not proof of a live AI connection. A checkpoint is complete only when its stated exit test has passed.
+
+
+## Checkpoint 05.3 implementation — audit trail
+
+- Added SQLite-backed governance event storage with canonical JSON serialization and SHA-256 hash chaining.
+- Added full-chain verification and tests for persistence, ordering and tamper detection.
+- Added owner-authenticated `GET /api/v1/admin/governance/audit` endpoint; no public write endpoint exists.
+- Added `SILENT_AUDIT_DB_PATH` configuration. Production must point it to persistent storage; Render's default ephemeral filesystem is not sufficient.
+- **Not yet complete:** durable approval records, owner token provisioning, off-host backup, production persistent disk/database setup, and end-to-end route verification.
