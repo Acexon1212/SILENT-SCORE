@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import allowed_origins
 from app.api.routes.chat import router as chat_router
+from app.api.routes.governance import router as governance_router
 
 app = FastAPI(
     title="SILENT AI API",
@@ -34,3 +35,4 @@ async def health() -> dict[str, str | bool]:
 
 
 app.include_router(chat_router)
+app.include_router(governance_router)
