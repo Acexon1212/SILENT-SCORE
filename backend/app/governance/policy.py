@@ -37,7 +37,6 @@ class PolicyDecision:
 
 
 _APPROVAL_REQUIRED = {
-    Action.MODIFY_PRODUCTION,
     Action.CHANGE_SAFETY_POLICY,
 }
 
