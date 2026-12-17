@@ -126,3 +126,16 @@ A successful frontend build or mocked backend test is not proof of a live AI con
 - **Production governance is not yet fully operational:** Render currently has no `SILENT_OWNER_TOKEN` or `SILENT_AUDIT_DB_PATH` environment variable, no persistent disk is attached, and the runtime wrapper is not yet connected to a repository/deployment executor. The audit database therefore remains on ephemeral local storage until durable storage is configured.
 - Render auto-deploy is currently set to deploy on every commit (`autoDeployTrigger=commit`), not after CI checks pass. Configure Render's deployment policy to wait for successful CI checks before future production releases.
 - The `SILENT_MODEL_API_KEY` environment-variable name exists, but its value is not visible through the management connection; live model inference has not been verified in this checkpoint.
+
+
+## Checkpoint 05.5 — durable audit storage integration
+
+- Provisioned Supabase project `silent-core` with a dedicated non-exposed `silent_private` schema and separate governance audit/config tables. Existing market data tables were not modified.
+- Added a PostgreSQL append-only event store with hash chaining, transaction-level writer serialization, chain verification, RLS, and an update/delete rejection trigger.
+- Public RPC functions use SECURITY INVOKER. A private-schema secret validator plus RLS policies gate access. Supabase security review no longer reports the three governance RPCs as public SECURITY DEFINER functions.
+- Wrong-secret RPC test was denied; correct-secret append/read/verify test returned `chain_valid=true`. Verification test ran inside a rolled-back transaction, leaving no test event persisted.
+- Added the production Supabase audit adapter to `backend/app/governance/audit.py`, using the legacy anon key plus a separate backend-only audit secret. No service-role key is stored in Render.
+- Configured Render backend environment for Supabase audit storage and owner authentication. Backend CI passed on commit `118f85d` with **35 tests passed**. Render deployment of that revision started successfully and the application process reported startup complete.
+- Added owner-protected `GET /api/v1/admin/governance/audit/verify` so the full chain can be checked operationally.
+- **Remaining verification:** wait for the latest deployment after the verification endpoint change, then perform an authenticated HTTP request against the deployed audit endpoint. The database-side function tests and backend mocked tests are not substitutes for that live HTTP check.
+- **Security note:** Supabase still reports one unrelated existing warning: Auth leaked-password protection is disabled. It does not affect the governance audit tables, but should be enabled before public user authentication is introduced.
