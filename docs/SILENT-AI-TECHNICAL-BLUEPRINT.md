@@ -247,6 +247,10 @@ Do not add database, login, file upload, web search, memory or tool execution to
 5. Approve no persistent chat storage for release one.
 6. Keep SILENT CORE integration out of the first release.
 
-## 13. Project truth
+## 13. Adaptive intelligence roadmap
+
+The current 20-checkpoint master roadmap, including persistent memory, pattern recognition, reasoning and counterarguments, self-evaluation, controlled learning and intelligence benchmarking, is maintained in [SILENT AI Adaptive Intelligence Architecture](SILENT-AI-ADAPTIVE-INTELLIGENCE.md). That document supersedes the shorter 00–14 sequencing above. No adaptive capability is considered complete without explicit privacy controls and repeatable evaluation evidence.
+
+## 14. Project truth
 
 This document is an implementation plan, not evidence that the backend, model connection, database or production service exists. Every completed checkpoint must be supported by code, tests and deployment evidence before it is marked complete.
