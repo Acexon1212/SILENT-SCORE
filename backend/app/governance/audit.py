@@ -1,7 +1,7 @@
-"""Append-only, hash-chained governance audit log backed by SQLite.
+"""Governance audit storage with SQLite development and Supabase production backends.
 
-Set SILENT_AUDIT_DB_PATH to a persistent mounted path in production. The
-hash chain is tamper-evident, not a substitute for access controls or backups.
+The Supabase RPCs store events in a private schema and enforce a server-side
+append-only hash chain. The audit API secret is sent only by the backend.
 """
 from __future__ import annotations
 
@@ -15,12 +15,47 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+import httpx
+
 
 GENESIS_HASH = "0" * 64
 
 
 def _database_path() -> str:
     return os.getenv("SILENT_AUDIT_DB_PATH", "./data/silent-governance-audit.sqlite3")
+
+
+def _supabase_config() -> tuple[str, str, str]:
+    base_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+    audit_secret = os.getenv("SILENT_AUDIT_API_SECRET", "").strip()
+    if not base_url or not anon_key or len(audit_secret) < 40:
+        raise RuntimeError("Supabase governance audit is not fully configured.")
+    return base_url, anon_key, audit_secret
+
+
+def _uses_supabase() -> bool:
+    backend = os.getenv("SILENT_AUDIT_BACKEND", "sqlite").strip().lower()
+    if backend not in {"sqlite", "supabase"}:
+        raise RuntimeError("Unsupported SILENT_AUDIT_BACKEND.")
+    return backend == "supabase"
+
+
+def _supabase_rpc(function: str, payload: dict[str, Any]) -> Any:
+    base_url, anon_key, audit_secret = _supabase_config()
+    response = httpx.post(
+        f"{base_url}/rest/v1/rpc/{function}",
+        headers={
+            "apikey": anon_key,
+            "Authorization": f"Bearer {anon_key}",
+            "Content-Type": "application/json",
+            "x-silent-audit-secret": audit_secret,
+        },
+        json=payload,
+        timeout=10.0,
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 def _connect(path: str | None = None) -> sqlite3.Connection:
@@ -81,9 +116,23 @@ def append_event(
     """Persist one event and link it cryptographically to the previous event."""
     if not actor.strip() or not event_type.strip() or not subject.strip():
         raise ValueError("actor, event_type and subject are required")
+
+    if _uses_supabase():
+        result = _supabase_rpc(
+            "silent_append_governance_event",
+            {
+                "p_actor": actor,
+                "p_event_type": event_type,
+                "p_subject": subject,
+                "p_details": details or {},
+            },
+        )
+        if not isinstance(result, dict) or not result.get("event_hash"):
+            raise RuntimeError("Supabase returned an invalid audit event.")
+        return result
+
     details_json = json.dumps(details or {}, sort_keys=True, separators=(",", ":"))
     with _connect(path) as connection:
-        # Serialize writers so concurrent events cannot fork the hash chain.
         connection.execute("BEGIN IMMEDIATE")
         previous = connection.execute(
             "SELECT event_hash FROM governance_audit ORDER BY sequence DESC LIMIT 1"
@@ -119,6 +168,12 @@ def read_events(*, limit: int = 100, path: str | None = None) -> list[dict[str, 
     """Read newest audit events, newest first."""
     if not 1 <= limit <= 500:
         raise ValueError("limit must be between 1 and 500")
+    if _uses_supabase():
+        result = _supabase_rpc("silent_read_governance_events", {"p_limit": limit})
+        if not isinstance(result, list):
+            raise RuntimeError("Supabase returned an invalid audit history.")
+        return result
+
     with _connect(path) as connection:
         rows = connection.execute(
             "SELECT * FROM governance_audit ORDER BY sequence DESC LIMIT ?", (limit,)
@@ -142,6 +197,12 @@ def read_events(*, limit: int = 100, path: str | None = None) -> list[dict[str, 
 
 def verify_chain(*, path: str | None = None) -> bool:
     """Verify ordering and hashes across the complete persisted audit history."""
+    if _uses_supabase():
+        result = _supabase_rpc("silent_verify_governance_chain", {})
+        if not isinstance(result, bool):
+            raise RuntimeError("Supabase returned an invalid chain-verification result.")
+        return result
+
     with _connect(path) as connection:
         rows = connection.execute(
             "SELECT * FROM governance_audit ORDER BY sequence ASC"
