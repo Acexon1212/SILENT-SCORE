@@ -30,3 +30,9 @@ class ChatRequest(BaseModel):
         if any(left == right for left, right in zip(roles, roles[1:])):
             raise ValueError("Messages must alternate between user and assistant")
         return self
+
+
+class ChatResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(min_length=1, max_length=12000)
