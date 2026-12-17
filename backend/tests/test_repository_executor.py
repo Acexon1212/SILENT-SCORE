@@ -170,7 +170,7 @@ def test_installation_token_is_scoped_to_one_repository(monkeypatch) -> None:
     assert token == "short-lived-installation-token"
     assert captured["claims"]["iss"] == "12345"
     assert captured["algorithm"] == "RS256"
-    assert captured["payload"]["repository_names"] == ["SILENT-SCORE"]
+    assert captured["payload"]["repositories"] == ["SILENT-SCORE"]
     assert captured["payload"]["permissions"] == {
         "contents": "write",
         "pull_requests": "write",
