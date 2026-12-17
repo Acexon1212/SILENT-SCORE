@@ -28,7 +28,18 @@ export default function App() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
+  useEffect(() => {
+    const element = bottomRef.current;
+    // Some mobile WebViews do not implement Element.scrollIntoView. Never let
+    // a cosmetic scroll operation crash the conversation after a valid reply.
+    if (element && typeof element.scrollIntoView === "function") {
+      try {
+        element.scrollIntoView({ behavior: "smooth", block: "end" });
+      } catch {
+        // Scrolling is optional; message rendering must continue.
+      }
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (!apiBase) { setBackendStatus("preview"); return; }
