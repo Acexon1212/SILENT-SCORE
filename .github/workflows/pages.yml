@@ -3,10 +3,6 @@ name: Deploy SILENT Labs website
 on:
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - "brand/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
