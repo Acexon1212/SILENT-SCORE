@@ -26,15 +26,21 @@ Do not put API keys in the React frontend, GitHub files, issue comments or chat 
 
 ## Owner authentication foundation
 
-Protected governance routes can use the `require_owner` dependency from
-`app.governance.owner_auth`. Configure `SILENT_OWNER_TOKEN` only in the
-backend secret manager. The dependency fails closed with HTTP 503 when the
-secret is not configured and HTTP 401 for missing or invalid bearer tokens.
-Never place this token in frontend code, source control, prompts or chat.
+Protected governance routes use the `require_owner` dependency. Configure a high-entropy `SILENT_OWNER_TOKEN` only in the backend secret manager. The dependency fails closed with HTTP 503 when the secret is missing and HTTP 401 for missing or invalid bearer tokens.
 
-This is an authentication primitive, not yet a complete approval-management
-system. Durable approval records, token rotation, audit events, recovery and
-route-level integration remain subsequent work.
+### Governance audit storage
+
+SQLite is the local development default. Production can use the Supabase backend by setting:
+
+- `SILENT_AUDIT_BACKEND=supabase`
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (legacy anon/public key; never a service-role key)
+- `SILENT_AUDIT_API_SECRET` (independent high-entropy secret, backend only)
+- `SILENT_OWNER_TOKEN`
+
+The Supabase schema is isolated in the non-exposed `silent_private` schema. Public RPC wrappers require the separate audit-secret header, use a fixed search path, and only expose append/read/verify operations. The audit event table has RLS enabled, no direct role grants and an update/delete rejection trigger. Hash chaining is serialized in PostgreSQL with an advisory transaction lock. Run `sql/silent_governance_audit.sql` when provisioning a new project; replace its secret-hash placeholder with SHA-256 of the configured audit API secret.
+
+Never put these values in the frontend, source control, prompts or chat. Do not configure a service-role key in the application unless a later feature demonstrably requires it.
 
 ## Current limits
 
