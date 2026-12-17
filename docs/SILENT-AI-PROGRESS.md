@@ -29,11 +29,20 @@
 | 02 | Complete | FastAPI foundation, health endpoint, schemas and CI tests |
 | 03 | Adapter implemented; live model pending | Add a provider key in Render secret settings and verify a real response |
 | 04 | Partial | Frontend sends session context; streaming, server cancellation and robust retry remain |
-| 05 | Partial | Explicit CORS allowlist, bounded request schema, timeout, redacted errors and single-instance rate limiting; stronger shared rate limiting and abuse controls remain |
+| 05 | Partial; governance policy core added | CORS allowlist, bounded request schema, timeout, redacted errors, single-instance rate limiting and a fail-closed governance decision module with tests. Owner authentication, durable approval records, audit trail, protected production write/deploy integration and abuse controls remain |
 | 06 | Deployed; end-to-end QA pending | Free Render service deployed; verify browser CORS, model-ready state and actual response |
 | 07–10 | Not started | Research, file intelligence, project workspaces and model routing |
 | 11–16 | Architecture defined | Memory, pattern recognition, critique, controlled learning and benchmarking |
 | 17–19 | Not started | Permissioned integrations, observability and public beta |
+
+## Governance Engine implementation — first slice
+
+- Added `backend/app/governance/policy.py` with explicit action categories.
+- Independent research, analysis, self-critique, patch preparation and isolated tests are permitted by policy.
+- Production modification, safety-policy changes and every production deployment require a matching approval for the exact action and artifact digest.
+- Unknown actions and incomplete/mismatched approvals fail closed.
+- Added unit tests for autonomous permissions, approval requirements, exact-artifact matching and incomplete approvals.
+- **Security limitation:** this is a policy decision core, not yet a complete approval system. It does not authenticate the owner, persist approval records, create an audit trail, or connect to production repository/deployment credentials. A supplied approval object is not proof of owner identity until a trusted approval service verifies it. No public approval endpoint has been exposed.
 
 ## Live endpoints
 
