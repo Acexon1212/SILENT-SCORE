@@ -8,7 +8,9 @@ This is the isolated React + TypeScript + Vite implementation track for SILENT A
 - Assistant, Research and Projects workspace modes.
 - Session-only conversation UI and keyboard-friendly composer.
 - Settings panel with honest model, memory and privacy status.
-- No model provider, API, persistent storage or external actions are connected.
+- The composer can call the backend at the public `VITE_API_BASE_URL` when configured.
+- No provider key is included in frontend code; the provider credential belongs only in the backend secret manager.
+- No persistent storage, streaming or external actions are enabled.
 - The existing `ai/app/` prototype remains untouched until this replacement passes QA.
 
 ## Local development
@@ -33,4 +35,6 @@ This is a frontend foundation, not a functioning AI assistant. Do not describe d
 
 ## Publishing
 
-The main GitHub Pages workflow builds this app into `ai/next/dist/` before uploading the existing company website. After the feature is reviewed and merged, the compiled preview will be served at the `ai/next/dist/` path. The source folder is not itself a deployable static app.
+The main GitHub Pages workflow builds this app into `ai/next/dist/` before uploading the existing company website. The compiled preview is served at the `ai/next/dist/` path. The source folder is not itself a deployable static app.
+
+Set `VITE_API_BASE_URL` at build time to the public API origin when the backend is deployed. This is a public URL, not a secret. The app remains in clearly labelled preview mode when it is blank.
