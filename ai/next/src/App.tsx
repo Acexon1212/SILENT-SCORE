@@ -20,12 +20,18 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\\/+$/, "") ?? "";
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
 
   function newConversation() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsSending(false);
     setMessages([]);
     setDraft("");
     setNotice("");
@@ -33,13 +39,57 @@ export default function App() {
     inputRef.current?.focus();
   }
 
-  function submit(event?: FormEvent) {
+  async function submit(event?: FormEvent) {
     event?.preventDefault();
     const value = draft.trim();
-    if (!value) return;
-    setMessages((current) => [...current, { id: makeId(), role: "user", text: value }]);
+    if (!value || isSending) return;
+    const userMessage: Message = { id: makeId(), role: "user", text: value };
+    const nextMessages = [...messages, userMessage];
+    setMessages(nextMessages);
     setDraft("");
-    setNotice("The production model connection has not been configured. Your message remains in this browser session.");
+    setNotice("");
+
+    if (!apiBase) {
+      setNotice("This is a frontend preview. No backend URL is configured, so this message was not sent to a model.");
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsSending(true);
+    try {
+      const response = await fetch(`${apiBase}/api/v1/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextMessages.map(({ role, text }) => ({ role, content: text })),
+        }),
+        signal: controller.signal,
+      });
+      const data: unknown = await response.json().catch(() => ({}));
+      const payload = data as { message?: unknown; detail?: { message?: unknown } };
+      if (!response.ok) {
+        const reason = typeof payload.detail?.message === "string" ? payload.detail.message : "The AI service could not complete this request.";
+        throw new Error(reason);
+      }
+      if (typeof payload.message !== "string" || !payload.message.trim()) {
+        throw new Error("The AI service returned an empty response.");
+      }
+      setMessages((current) => [...current, { id: makeId(), role: "assistant", text: payload.message as string }]);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setNotice("Response stopped. You can continue with another message.");
+      } else {
+        setNotice(error instanceof Error ? error.message : "The AI service is temporarily unavailable.");
+      }
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setIsSending(false);
+    }
+  }
+
+  function stopResponse() {
+    abortRef.current?.abort();
   }
 
   function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -77,7 +127,7 @@ export default function App() {
             <span className="crumb">SILENT <b>/</b> INTELLIGENCE</span>
           </div>
           <div className="top-actions">
-            <span className="status"><span className="status-dot" /> FRONTEND PREVIEW</span>
+            <span className="status"><span className="status-dot" /> {apiBase ? "API ENDPOINT SET" : "FRONTEND PREVIEW"}</span>
             <button className="icon-button" aria-label="Open settings" onClick={() => setSettingsOpen(true)}>⚙</button>
           </div>
         </header>
@@ -118,7 +168,7 @@ export default function App() {
         <footer className="composer-area">
           <form className="composer" onSubmit={submit}>
             <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onComposerKeyDown} placeholder="Ask a question or explore an idea…" rows={2} aria-label="Message SILENT AI" />
-            <div className="composer-footer"><span><kbd>Enter</kbd> to send <span className="muted">·</span> <kbd>Shift + Enter</kbd> for a new line</span><button className="send-button" type="submit" disabled={!draft.trim()}>Send <span>↗</span></button></div>
+            <div className="composer-footer"><span><kbd>Enter</kbd> to send <span className="muted">·</span> <kbd>Shift + Enter</kbd> for a new line</span>{isSending ? <button className="send-button stop-button" type="button" onClick={stopResponse}>Stop <span>■</span></button> : <button className="send-button" type="submit" disabled={!draft.trim()}>Send <span>↗</span></button>}</div>
           </form>
           <p className="disclaimer">Preview interface only. Messages are not sent to an AI model or stored on a server.</p>
         </footer>
@@ -127,9 +177,9 @@ export default function App() {
       {settingsOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
         <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
           <div className="modal-heading"><div><span className="eyebrow">WORKSPACE</span><h2 id="settings-title">Settings</h2></div><button className="icon-button" onClick={() => setSettingsOpen(false)} aria-label="Close settings">×</button></div>
-          <div className="setting-row"><div><strong>Model connection</strong><p>No provider connected in this preview.</p></div><span className="pill">NOT CONNECTED</span></div>
+          <div className="setting-row"><div><strong>Model connection</strong><p>{apiBase ? "A backend URL is configured. The model provider is checked when you send a message." : "No backend URL is configured in this preview."}</p></div><span className="pill">NOT CONNECTED</span></div>
           <div className="setting-row"><div><strong>Memory</strong><p>Long-term memory is not enabled. This preview keeps messages in page memory only.</p></div><span className="pill">OFF</span></div>
-          <div className="setting-row"><div><strong>Privacy</strong><p>No account, server-side conversation history or external actions are enabled.</p></div><span className="pill">SESSION ONLY</span></div>
+          <div className="setting-row"><div><strong>Privacy</strong><p>No account or server-side conversation history is enabled. External actions remain disabled.</p></div><span className="pill">SESSION ONLY</span></div>
           <button className="modal-done" onClick={() => setSettingsOpen(false)}>Done</button>
         </section>
       </div>}
