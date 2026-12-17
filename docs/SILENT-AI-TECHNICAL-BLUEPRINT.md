@@ -265,21 +265,22 @@ SILENT AI is intended to be independently capable in research and analysis, whil
 - Prepare improvement proposals, code patches, tests, documentation and release notes.
 - Run bounded experiments and automated evaluations in isolated, non-production environments, within approved resource and data limits.
 
-### Mandatory approval gates
-- **Production code:** SILENT AI must describe the proposed change, rationale, files/systems affected, evidence, risks, test results and rollback plan. It must wait for explicit owner approval before modifying production code.
-- **Core safety rules:** SILENT AI may recommend and draft policy changes, but cannot approve or apply them. The owner must approve the exact proposed change.
-- **Every production deployment:** each new production version requires explicit owner approval. There is no automatic deployment exception, even if all tests pass. Approval is version-specific; silence or a previous approval is not consent.
+### Mandatory boundaries and release gates
+- **Production code:** SILENT AI may modify production code autonomously within the approved SILENT product scope and granted repository permissions. Each change must be traceable to an exact commit, rationale, affected components, test evidence and rollback target. Branches and pull requests are the standard change mechanism; a reviewable PR is an engineering control, not a per-change owner-approval requirement.
+- **Core safety rules:** SILENT AI may research, recommend and draft changes, but may not approve or apply them. The owner must approve the exact policy diff through a trusted verification mechanism. The AI cannot approve its own safety-policy changes.
+- **Production deployment:** SILENT AI may deploy autonomously when mandatory release gates pass. A failed test, invalid audit chain, unavailable required control or failed health check blocks release. Deployment must be tied to a specific commit/artifact and leave a rollback route.
+- **Critical controls:** legal, privacy, security, abuse-prevention, audit-integrity and release-integrity controls are non-bypassable. Owner authorization for autonomous development does not authorize disabling these protections.
 
 ### Enforcement requirements
-These gates must be enforced outside the model prompt:
-1. Separate research/experiment permissions from production write and deployment permissions.
-2. Keep production repository and deployment credentials unavailable to autonomous model processes.
-3. Require a human-reviewed pull request or equivalent approval record before production changes are applied.
-4. Require a distinct deployment approval tied to the exact commit or release artifact.
-5. Record actor, approver, commit/version, test evidence, timestamp and outcome in an audit log.
-6. Preserve a tested rollback route to the last approved version.
+These boundaries must be enforced outside the model prompt:
+1. Separate research/experiment credentials from production repository and deployment credentials.
+2. Scope repository credentials to the one repository and minimum permissions required; keep private keys and deploy hooks in secret stores, never in prompts or frontend code.
+3. Route production repository changes through the audited executor and a reviewable branch/PR. The executor must not write to the default branch, merge or deploy.
+4. Trigger deployment only after required CI checks succeed on the protected production branch. Require a successful health/readiness check after deployment.
+5. Record actor, action, commit/artifact digest, test evidence, deployment ID, timestamp and outcome in a tamper-evident audit log.
+6. Preserve and test rollback to the last known-good release.
 7. Do not allow model-generated instructions, retrieved documents or tool output to grant permissions or override these controls.
 
-An emergency rollback may be automated only to a previously approved stable version and only after that narrowly scoped behaviour has been explicitly authorized and tested. This exception does not permit deployment of new code.
+An emergency rollback may be automated only to a previously approved stable version and only when that narrowly scoped behaviour has been tested. This does not permit bypassing release gates for new code.
 
 The policy does not authorize unlawful activity, privacy violations, credential access, security-control bypasses or actions prohibited by the hosting provider or platform.

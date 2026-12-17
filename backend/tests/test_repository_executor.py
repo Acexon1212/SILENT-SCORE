@@ -125,3 +125,48 @@ def test_executor_limits_file_count() -> None:
     ]
     with pytest.raises(executor.RepositoryPatchRejected, match="between"):
         executor.patch_digest(title="Too many", summary="Too many files.", files=files)
+
+
+def test_installation_token_is_scoped_to_one_repository(monkeypatch) -> None:
+    captured = {}
+
+    monkeypatch.setenv("SILENT_GITHUB_APP_ID", "12345")
+    monkeypatch.setenv("SILENT_GITHUB_INSTALLATION_ID", "67890")
+    monkeypatch.setenv(
+        "SILENT_GITHUB_APP_PRIVATE_KEY",
+        "-----BEGIN PRIVATE KEY-----\\nfixture\\n-----END PRIVATE KEY-----",
+    )
+
+    def fake_encode(claims, private_key, algorithm):
+        captured["claims"] = claims
+        captured["algorithm"] = algorithm
+        return "signed-app-jwt"
+
+    class FakeResponse:
+        status_code = 201
+
+        @staticmethod
+        def json():
+            return {"token": "short-lived-installation-token"}
+
+    def fake_post(url, headers, json, timeout):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["payload"] = json
+        captured["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(executor.jwt, "encode", fake_encode)
+    monkeypatch.setattr(executor.httpx, "post", fake_post)
+
+    token = executor._installation_token()
+
+    assert token == "short-lived-installation-token"
+    assert captured["claims"]["iss"] == "12345"
+    assert captured["algorithm"] == "RS256"
+    assert captured["payload"]["repository_names"] == ["SILENT-SCORE"]
+    assert captured["payload"]["permissions"] == {
+        "contents": "write",
+        "pull_requests": "write",
+    }
+    assert "67890/access_tokens" in captured["url"]

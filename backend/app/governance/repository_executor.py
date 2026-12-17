@@ -137,6 +137,7 @@ def _validate_files(files: Sequence[Mapping[str, str]]) -> list[dict[str, str]]:
             or path.startswith("/")
             or "\\" in path
             or path != path.strip()
+            or any(ord(char) < 32 for char in path)
             or any(part in {"", ".", ".."} for part in path.split("/"))
         ):
             raise RepositoryPatchRejected(f"Unsafe repository path: {path!r}.")
