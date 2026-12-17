@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
 
@@ -7,6 +8,8 @@ import httpx
 
 from app.schemas.chat import ChatMessage
 
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_INSTRUCTIONS = """You are SILENT AI, a careful, constructive and intellectually honest assistant.
 
@@ -130,7 +133,6 @@ class OpenRouterProvider:
 
         if not isinstance(answer, str) or not answer.strip():
             finish_reason = data.get("choices", [{}])[0].get("finish_reason")
-            logger = __import__("logging").getLogger(__name__)
             logger.warning("empty_model_content model=%s finish_reason=%s", self.model, finish_reason)
             raise ProviderUnavailable("The model provider returned an empty response", diagnostic_code="empty_provider_response")
         return answer.strip()
