@@ -7,7 +7,6 @@ from app.providers.openrouter import ProviderNotConfigured, ProviderUnavailable
 from app.core.supabase_auth import AuthenticatedOwner, require_owner
 
 
-
 client = TestClient(app)
 
 
@@ -34,6 +33,11 @@ class FailingProvider:
         raise ProviderUnavailable("upstream diagnostic must not leak")
 
 
+class UnexpectedProvider:
+    async def complete(self, messages):
+        raise AssertionError("Identity questions must not be sent to the model provider")
+
+
 def test_chat_route_returns_normalized_answer() -> None:
     app.dependency_overrides[get_provider] = lambda: WorkingProvider()
     try:
@@ -43,6 +47,22 @@ def test_chat_route_returns_normalized_answer() -> None:
         )
         assert response.status_code == 200
         assert response.json() == {"message": "I can help you examine that carefully."}
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_chat_route_answers_owner_identity_without_calling_model() -> None:
+    app.dependency_overrides[get_provider] = lambda: UnexpectedProvider()
+    try:
+        response = client.post(
+            "/api/v1/chat",
+            json={"messages": [{"role": "user", "content": "Who is your owner and creator?"}]},
+        )
+        assert response.status_code == 200
+        answer = response.json()["message"]
+        assert "SILENT AI" in answer
+        assert "Azubuike Victor Obinna" in answer
+        assert "language model provider" in answer
     finally:
         app.dependency_overrides.clear()
 
