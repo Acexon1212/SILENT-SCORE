@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "./lib/supabase";
 
 type Mode = "assistant" | "research" | "projects";
 type Message = { id: string; role: "user" | "assistant"; text: string };
@@ -23,10 +25,34 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("checking");
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginNotice, setLoginNotice] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => { if (active) { setSession(data.session); setAuthLoading(false); } }).catch(() => { if (active) { setLoginNotice("Unable to restore your sign-in session. Please request a new sign-in link."); setAuthLoading(false); } });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); setAuthLoading(false); });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, []);
+
+  async function requestSignIn(event: FormEvent) {
+    event.preventDefault();
+    const email = loginEmail.trim().toLowerCase();
+    if (!email || loginBusy) return;
+    setLoginBusy(true); setLoginNotice("");
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.location.href.split("#")[0] } });
+    setLoginNotice(error ? "Sign-in link could not be sent. Confirm that this owner account exists and email sign-in is enabled." : "If this owner account is registered, a sign-in link has been sent. Check your inbox.");
+    setLoginBusy(false);
+  }
+
+  async function signOut() { await supabase.auth.signOut(); setSession(null); newConversation(); }
 
   useEffect(() => {
     const element = bottomRef.current;
@@ -94,7 +120,7 @@ export default function App() {
     try {
       const response = await fetch(`${apiBase}/api/v1/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session?.access_token ?? "") },
         body: JSON.stringify({
           messages: nextMessages.map(({ role, text }) => ({ role, content: text })),
         }),
@@ -141,6 +167,19 @@ export default function App() {
 
   const hasMessages = messages.length > 0;
 
+  if (authLoading) return <main className="auth-screen"><section className="auth-card"><div className="brand-mark">S</div><p className="eyebrow">SILENT / PRIVATE PREVIEW</p><h1>Checking your session.</h1><p>Verifying your sign-in with Supabase Auth…</p></section></main>;
+  if (!session) return (
+    <main className="auth-screen"><section className="auth-card">
+      <div className="brand-mark">S</div><p className="eyebrow">SILENT / PRIVATE PREVIEW</p><h1>Owner sign-in</h1>
+      <p>This workspace is restricted to its authorized owner. Public account creation is disabled.</p>
+      <form onSubmit={requestSignIn} className="auth-form"><label htmlFor="owner-email">Owner email</label>
+        <input id="owner-email" type="email" autoComplete="email" required value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} placeholder="Enter your authorized email" />
+        <button className="modal-done" type="submit" disabled={loginBusy || !loginEmail.trim()}>{loginBusy ? "Sending link…" : "Send secure sign-in link"}</button>
+      </form>{loginNotice && <p className="auth-notice" role="status">{loginNotice}</p>}
+      <p className="auth-footnote">Only pre-authorized accounts can sign in. No public registration.</p>
+    </section></main>
+  );
+
   return (
     <div className="shell">
       {drawerOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setDrawerOpen(false)} />}
@@ -156,7 +195,7 @@ export default function App() {
           </button>
         ))}
         <div className="sidebar-spacer" />
-        <div className="sidebar-note"><span className="live-dot" /> PRIVATE PREVIEW<br /><small>Session-only workspace</small></div>
+        <div className="sidebar-note"><span className="live-dot" /> PRIVATE PREVIEW<br /><small>{session.user.email}</small><br /><button className="text-button" onClick={signOut}>Sign out</button></div>
         <a className="back-link" href="../../">← SILENT Labs</a>
       </aside>
 
@@ -210,7 +249,7 @@ export default function App() {
             <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onComposerKeyDown} placeholder="Ask a question or explore an idea…" rows={2} aria-label="Message SILENT AI" />
             <div className="composer-footer"><span><kbd>Enter</kbd> to send <span className="muted">·</span> <kbd>Shift + Enter</kbd> for a new line</span>{isSending ? <button className="send-button stop-button" type="button" onClick={stopResponse}>Stop <span>■</span></button> : <button className="send-button" type="submit" disabled={!draft.trim()}>Send <span>↗</span></button>}</div>
           </form>
-          <p className="disclaimer">{apiBase ? "Messages are sent to the SILENT AI backend and, when configured, its selected model provider. SILENT Labs does not currently store conversation history." : "Preview interface only. Messages are not sent to an AI model or stored on a server."}</p>
+          <p className="disclaimer">{apiBase ? "Authenticated messages are sent to the SILENT AI backend and selected model provider. Conversation history remains session-only." : "Preview interface only. Messages are not sent to an AI model or stored on a server."}</p>
         </footer>
       </main>
 
