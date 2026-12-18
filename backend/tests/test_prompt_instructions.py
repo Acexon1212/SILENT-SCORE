@@ -31,3 +31,9 @@ def test_provider_uses_a_pinned_free_chat_model_by_default(monkeypatch) -> None:
     monkeypatch.delenv("SILENT_MODEL_ID", raising=False)
     provider = OpenRouterProvider()
     assert provider.model == "openai/gpt-oss-20b:free"
+
+def test_system_instructions_identify_silent_ai_creator_and_owner() -> None:
+    assert "creator and owner of the SILENT AI application is Azubuike Victor Obinna" in SYSTEM_INSTRUCTIONS
+    assert "model provider supply AI capabilities; they are not the creator or owner" in SYSTEM_INSTRUCTIONS
+    assert "Never invent another creator, owner, company or operator" in SYSTEM_INSTRUCTIONS
+    assert "do not attribute SILENT AI to Recursive Superintelligence" in SYSTEM_INSTRUCTIONS
