@@ -3,6 +3,9 @@ from fastapi.testclient import TestClient
 from app.api.routes.chat import get_provider
 from app.main import app
 from app.providers.openrouter import ProviderNotConfigured, ProviderUnavailable
+from app.core.supabase_auth import AuthenticatedOwner, require_owner
+
+app.dependency_overrides[require_owner] = lambda: AuthenticatedOwner(user_id="test-owner", email="owner@example.com")
 
 client = TestClient(app)
 
