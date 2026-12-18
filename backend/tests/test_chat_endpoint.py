@@ -1,10 +1,21 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.routes.chat import get_provider
 from app.main import app
 from app.providers.openrouter import ProviderNotConfigured, ProviderUnavailable
+from app.core.supabase_auth import AuthenticatedOwner, require_owner
+
+
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def override_owner_auth():
+    app.dependency_overrides[require_owner] = lambda: AuthenticatedOwner(user_id="test-owner", email="owner@example.com")
+    yield
+    app.dependency_overrides.clear()
 
 
 class WorkingProvider:

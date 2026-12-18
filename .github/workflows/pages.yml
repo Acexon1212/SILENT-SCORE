@@ -31,6 +31,8 @@ jobs:
         working-directory: ai/next
         env:
           VITE_API_BASE_URL: https://silent-ai-api.onrender.com
+          VITE_SUPABASE_URL: https://ddnwyshgthkfebirzxop.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Ww61TCF49IMpi5DIg4HqMw_olukHCn8
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npm run build -- --base=/SILENT-SCORE/ai/next/dist/
