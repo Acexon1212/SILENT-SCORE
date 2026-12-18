@@ -1,14 +1,20 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
+
 from app.core.rate_limit import enforce_chat_rate_limit
+
 app = FastAPI()
+
+
 @app.get("/test-limit")
-async def test_limit(request: __import__("fastapi").Request):
+async def limited_endpoint(request: Request):
     enforce_chat_rate_limit(request, "owner-user-1")
     return {"ok": True}
 
+
 def test_rate_limit_allows_ten_and_blocks_eleventh() -> None:
     from app.core import rate_limit
+
     rate_limit._requests.clear()
     client = TestClient(app)
     for _ in range(10):
@@ -17,8 +23,10 @@ def test_rate_limit_allows_ten_and_blocks_eleventh() -> None:
     assert blocked.status_code == 429
     assert blocked.headers["retry-after"] == "60"
 
+
 def test_rate_limit_is_scoped_to_authenticated_user() -> None:
     from app.core import rate_limit
+
     rate_limit._requests.clear()
     client = TestClient(app)
     for _ in range(10):
